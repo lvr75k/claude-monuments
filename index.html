@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quel est ce monument ?</title>
-<meta name="claude:search" content="Guide de visite de poche : on prend en photo un monument, une statue ou un lieu, et Claude l'identifie puis l'explique avec date, auteur, anecdotes et sources vérifiées sur le web, puis on peut poser des questions et retrouver ses découvertes. Page mobile en français à gros boutons, lisible en plein soleil, en mode clair et sombre. Proche d'un audioguide ou d'une appli de reconnaissance de lieux.">
+<meta name="claude:search" content="Guide de visite de poche : on prend en photo un monument, une statue, un lieu ou une œuvre d'art connue, et Claude l'identifie puis l'explique avec date, auteur, anecdotes et sources vérifiées sur le web, puis on peut poser des questions et retrouver ses découvertes. Page mobile en français à gros boutons, lisible en plein soleil, en mode clair et sombre. Proche d'un audioguide ou d'une appli de reconnaissance de lieux.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -90,7 +90,7 @@ ul,ol{padding-left:20px;margin:0}li{margin:0 0 10px}
 <body>
 <main>
 <h1>Quel est ce monument&nbsp;?</h1>
-<p class="lead">Photographiez un monument, une statue ou un lieu. Claude l'identifie et vous l'explique.</p>
+<p class="lead">Photographiez un monument, une statue, un lieu ou une œuvre d'art connue. Claude l'identifie et vous l'explique.</p>
 
 <section class="hero" aria-label="Photo">
   <div class="shot" id="shot">
@@ -105,9 +105,9 @@ ul,ol{padding-left:20px;margin:0}li{margin:0 0 10px}
   <input class="vh" type="file" id="gal" accept="image/*">
 </section>
 
-<label for="city">Ville (facultatif)</label>
-<input type="text" id="city" placeholder="Ex. : Lyon" autocomplete="address-level2" enterkeyhint="done">
-<p class="hint">Indiquer la ville aide beaucoup à éviter les confusions.</p>
+<label for="city">Ville ou musée (facultatif)</label>
+<input type="text" id="city" placeholder="Ex. : Lyon, musée d'Orsay" autocomplete="off" enterkeyhint="done">
+<p class="hint">Cela aide beaucoup à éviter les confusions. Au musée, cadrez aussi le cartel si possible.</p>
 
 <button class="b3" id="go" disabled>Analyser la photo</button>
 <button class="b4" id="stop" hidden>Arrêter</button>
@@ -116,7 +116,7 @@ ul,ol{padding-left:20px;margin:0}li{margin:0 0 10px}
 <article class="res" id="res" hidden></article>
 
 <section class="qa" id="qa" hidden aria-label="Questions de suivi">
-  <h3>Une question sur ce lieu&nbsp;?</h3>
+  <h3 id="qaTitle">Une question sur ce lieu&nbsp;?</h3>
   <div id="qaList"></div>
   <div class="ask">
     <label for="q" class="vh">Votre question</label>
@@ -271,17 +271,17 @@ $('newPhoto').addEventListener('click', () => window.scrollTo({top: 0, behavior:
 
 // --- Prompt d'identification ---
 const prompt = (city, hint) => `Tu es un guide culturel expert. La photo jointe a été prise par un visiteur.
-${city ? `Le visiteur indique se trouver à : « ${city} ».` : 'Le visiteur n\'a pas indiqué de ville.'}
+${city ? `Le visiteur indique se trouver à : « ${city} ».` : 'Le visiteur n\'a pas indiqué où il se trouve.'}
 ${hint ? `Le visiteur pense qu'il s'agit de : « ${hint} ». Vérifie si c'est cohérent avec la photo.` : ''}
 
 Tâche :
-1. Regarde la photo. Si elle est trop floue, sombre ou cadrée pour juger, statut "floue". S'il n'y a ni monument, ni statue, ni bâtiment ou lieu notable, statut "aucun".
-2. Sinon, identifie le lieu. Utilise la recherche web pour vérifier le nom, la date, l'auteur et chaque anecdote.
-3. N'invente rien. Si tu hésites entre plusieurs lieux (confiance < 60), statut "doute" et propose 2 ou 3 lieux possibles dans "alternatives", en remplissant quand même les champs pour le plus probable.
+1. Regarde la photo. Si elle est trop floue, sombre ou cadrée pour juger, statut "floue". Sont acceptés : les monuments, statues, bâtiments et lieux notables (type "monument"), et les œuvres d'art connues comme les tableaux, sculptures de musée ou installations (type "oeuvre"). Une statue ou sculpture dans l'espace public est de type "monument". S'il n'y a rien de tout cela, statut "aucun". Le street art (fresque, pochoir, tag, collage) n'est pas encore pris en charge : statut "aucun", en le disant dans "message".
+2. Sinon, identifie le sujet. Si un cartel ou une signature est lisible, sers-t'en. Utilise la recherche web pour vérifier le nom, la date, l'auteur et chaque anecdote.
+3. N'invente rien. N'attribue une œuvre à un artiste que si tu reconnais cette œuvre précise, ou si le cartel, la signature ou une source le confirme : un style ressemblant ne suffit pas. Si tu ne reconnais pas l'œuvre, baisse la confiance, mets "Inconnu" comme auteur et décris ce qu'on voit. Si la photo montre une copie, une affiche ou un écran, identifie l'original et précise-le dans l'explication. Si tu hésites entre plusieurs possibilités (confiance < 60), statut "doute" et propose 2 ou 3 possibilités dans "alternatives", en remplissant quand même les champs pour le plus probable.
 4. Liste dans "non_verifie" chaque affirmation que tu n'as pas pu confirmer par une source web.
 
 Réponds UNIQUEMENT avec un objet JSON, en français, de cette forme :
-{"statut":"ok|doute|floue|aucun","confiance":0-100,"nom":"","ville":"","pays":"","date":"ex. 1163-1345","auteur":"architecte ou artiste, ou \\"Inconnu\\"","explication":"environ 150 mots, clairs et vivants","anecdotes":["2 ou 3 anecdotes courtes et vérifiées"],"alternatives":[{"nom":"","ville":"","raison":"pourquoi c'est possible"}],"non_verifie":["affirmation non confirmée"],"sources":[{"titre":"","url":"https://..."}],"message":"si floue ou aucun : une phrase pour le visiteur"}`;
+{"statut":"ok|doute|floue|aucun","type":"monument|oeuvre","confiance":0-100,"nom":"nom du lieu ou titre de l'œuvre","musee":"œuvre seulement : musée ou lieu où l'original est conservé, sinon vide","technique":"œuvre seulement : ex. huile sur toile, sinon vide","ville":"","pays":"","date":"ex. 1163-1345","auteur":"architecte ou artiste, ou \\"Inconnu\\"","explication":"environ 150 mots, clairs et vivants","anecdotes":["2 ou 3 anecdotes courtes et vérifiées"],"alternatives":[{"nom":"","ville":"ville, ou artiste pour une œuvre","raison":"pourquoi c'est possible"}],"non_verifie":["affirmation non confirmée"],"sources":[{"titre":"","url":"https://..."}],"message":"si floue ou aucun : une phrase pour le visiteur"}`;
 
 function parse(text) {
   const a = text.indexOf('{'), b = text.lastIndexOf('}');
@@ -330,13 +330,14 @@ async function analyse(hint) {
     const d = parse(r.text);
     const st = String(d.statut || '').toLowerCase();
     if (st === 'floue') { status(`<b>Photo trop floue ou trop sombre</b><p>${esc(d.message || 'Reprenez la photo en vous rapprochant, bien en face, sans contre-jour.')}</p>`, true); return; }
-    if (st === 'aucun') { status(`<b>Aucun monument reconnu</b><p>${esc(d.message || 'Cadrez le monument, la statue ou la façade en entier, puis réessayez.')}</p>`, true); return; }
+    if (st === 'aucun') { status(`<b>Ni monument ni œuvre reconnus</b><p>${esc(d.message || 'Cadrez le monument ou l\'œuvre en entier, sans reflet, puis réessayez.')}</p>`, true); return; }
     const s = v => String(v ?? '').slice(0, 2000);
     const e = {
       id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       savedAt: Date.now(), statut: st === 'doute' ? 'doute' : 'ok',
       confiance: Math.max(0, Math.min(100, Number(d.confiance) || 0)),
-      nom: s(d.nom), ville: s(d.ville), pays: s(d.pays), date: s(d.date), auteur: s(d.auteur),
+      type: d.type === 'oeuvre' ? 'oeuvre' : 'monument',
+      nom: s(d.nom), musee: s(d.musee), technique: s(d.technique), ville: s(d.ville), pays: s(d.pays), date: s(d.date), auteur: s(d.auteur),
       explication: s(d.explication),
       anecdotes: arr(d.anecdotes).slice(0, 3).map(s),
       alternatives: arr(d.alternatives).filter(a => a && a.nom).slice(0, 3).map(a => ({nom: s(a.nom), ville: s(a.ville), raison: s(a.raison)})),
@@ -370,22 +371,24 @@ const srcList = l => `<ul class="src">${l.map(s => `<li><a href="${esc(s.url)}" 
 function render(e, fromHist) {
   const conf = e.confiance;
   const lvl = conf >= 80 ? 'Élevée' : conf >= 60 ? 'Moyenne' : 'Faible';
-  const where = [e.ville, e.pays].filter(Boolean).join(', ');
+  const art = e.type === 'oeuvre';
+  const where = [e.musee, e.ville, e.pays].filter(Boolean).join(', ');
   const alts = arr(e.alternatives), canRetry = !fromHist && !!blob;
   $('res').innerHTML = `
     ${fromHist ? `<span class="badge">Depuis l'historique, ${esc(fmt(e.savedAt))}. Aucune analyse relancée.</span>` : ''}
-    <h2>${esc(e.nom || 'Lieu non identifié')}</h2>
+    <h2>${esc(e.nom || (art ? 'Œuvre non identifiée' : 'Lieu non identifié'))}</h2>
     ${where ? `<p class="where">${esc(where)}</p>` : ''}
     <dl class="facts">
       <div><dt>Date</dt><dd>${esc(e.date || '—')}</dd></div>
-      <div><dt>Architecte ou artiste</dt><dd>${esc(e.auteur || '—')}</dd></div>
+      <div><dt>${art ? 'Artiste' : 'Architecte ou artiste'}</dt><dd>${esc(e.auteur || '—')}</dd></div>
+      ${e.technique ? `<div><dt>Technique</dt><dd>${esc(e.technique)}</dd></div>` : ''}
       <div><dt>Confiance</dt><dd>${lvl} · ${conf} %<div class="bar" aria-hidden="true"><i style="width:${conf}%"></i></div></dd></div>
     </dl>
-    ${(e.statut === 'doute' || conf < 60) ? `<div class="warn"><b>Identification incertaine</b>Comparez avec les lieux possibles ci-dessous${canRetry ? ', ou indiquez la ville et relancez' : ''}.</div>` : ''}
+    ${(e.statut === 'doute' || conf < 60) ? `<div class="warn"><b>Identification incertaine</b>${alts.length ? 'Comparez avec les autres possibilités ci-dessous' : 'Prenez ce résultat avec prudence'}${canRetry ? ', ou indiquez la ville ou le musée et relancez' : ''}.</div>` : ''}
     ${e.explication ? `<h3>Explication</h3>${paras(e.explication)}` : ''}
     ${arr(e.anecdotes).length ? `<h3>Anecdotes</h3><ul>${e.anecdotes.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
-    ${alts.length ? `<h3>Autres lieux possibles</h3>${canRetry
-      ? `<p class="hint" style="margin-top:0">Touchez un lieu pour relancer l'analyse avec cette piste.</p><div class="alts">${alts.map((a, i) => `<button data-i="${i}">${esc(a.nom)}${a.ville ? ' — ' + esc(a.ville) : ''}<small>${esc(a.raison)}</small></button>`).join('')}</div>`
+    ${alts.length ? `<h3>Autres possibilités</h3>${canRetry
+      ? `<p class="hint" style="margin-top:0">Touchez une proposition pour relancer l'analyse avec cette piste.</p><div class="alts">${alts.map((a, i) => `<button data-i="${i}">${esc(a.nom)}${a.ville ? ' — ' + esc(a.ville) : ''}<small>${esc(a.raison)}</small></button>`).join('')}</div>`
       : `<ul>${alts.map(a => `<li><b>${esc(a.nom)}</b>${a.ville ? ' — ' + esc(a.ville) : ''}<br><span class="hint">${esc(a.raison)}</span></li>`).join('')}</ul>`}` : ''}
     ${!e.web ? `<div class="warn"><b>Non vérifié sur le web</b>La recherche web n'était pas disponible : ces informations viennent de la mémoire de Claude.</div>` : ''}
     ${arr(e.non_verifie).length ? `<div class="warn"><b>Non vérifié</b><ul>${e.non_verifie.map(u => `<li>${esc(u)}</li>`).join('')}</ul></div>` : ''}
@@ -396,6 +399,9 @@ function render(e, fromHist) {
     const a = alts[+b.dataset.i]; analyse(a.nom + (a.ville ? ', ' + a.ville : ''));
   }));
   $('res').hidden = false;
+  $('qaTitle').textContent = art ? 'Une question sur cette œuvre\u00a0?' : 'Une question sur ce lieu\u00a0?';
+  $('q').placeholder = art ? 'Ex. : Que représente-t-elle ?' : 'Ex. : Peut-on visiter l\'intérieur ?';
+  renderChips(art);
   renderQA();
   status('', false, 'qaStatus');
   $('qa').hidden = false;
@@ -404,7 +410,8 @@ function render(e, fromHist) {
 
 // --- Questions de suivi ---
 const SUGG = ['Peut-on le visiter ?', 'Que voir juste autour ?', 'Pourquoi ce style ?', 'Qui l\'a commandé ?'];
-$('chips').innerHTML = SUGG.map(q => `<button type="button">${esc(q)}</button>`).join('');
+const SUGG_ART = ['Que représente-t-elle ?', 'Quels détails regarder ?', 'Pourquoi est-elle célèbre ?', 'Quelle technique ?'];
+function renderChips(art) { $('chips').innerHTML = (art ? SUGG_ART : SUGG).map(q => `<button type="button">${esc(q)}</button>`).join(''); }
 $('chips').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { $('q').value = b.textContent; $('q').focus(); } });
 
 function renderQA() {
@@ -418,8 +425,8 @@ async function ask() {
   busy = true; refresh();
   $('askStop').hidden = false;
   const web = !!caps?.webSearch;
-  const fiche = JSON.stringify({nom: cur.nom, ville: cur.ville, pays: cur.pays, date: cur.date, auteur: cur.auteur, explication: cur.explication, anecdotes: cur.anecdotes});
-  const rules = `Tu es un guide culturel. Le visiteur se trouve devant ce lieu, identifié plus tôt (fiche ci-dessous). Réponds en français à ses questions sur ce lieu : 120 mots maximum, texte simple sans Markdown ni titres. ${web ? 'Vérifie les faits par recherche web quand c\'est utile. ' : ''}Si tu n'es pas sûr d'un fait, dis-le clairement ; n'invente rien. Si la question n'a pas de rapport avec le lieu, réponds en une phrase.\n\nFiche : ${fiche}`;
+  const fiche = JSON.stringify({type: cur.type, nom: cur.nom, musee: cur.musee, technique: cur.technique, ville: cur.ville, pays: cur.pays, date: cur.date, auteur: cur.auteur, explication: cur.explication, anecdotes: cur.anecdotes});
+  const rules = `Tu es un guide culturel. Le visiteur se trouve devant ce lieu ou cette œuvre, identifié plus tôt (fiche ci-dessous). Réponds en français à ses questions sur ce sujet : 120 mots maximum, texte simple sans Markdown ni titres. ${web ? 'Vérifie les faits par recherche web quand c\'est utile. ' : ''}Si tu n'es pas sûr d'un fait, dis-le clairement ; n'invente rien. Si la question n'a pas de rapport avec le sujet, réponds en une phrase.\n\nFiche : ${fiche}`;
   const turns = [{role: 'user', content: rules}];
   for (const x of arr(cur.qa).slice(-4)) turns.push({role: 'user', content: x.q}, {role: 'assistant', content: x.a});
   turns.push({role: 'user', content: q});
