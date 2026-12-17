@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel est ce monument ? (less tokens)</title>
+<meta name="claude:search" content="Guide de visite de poche : on prend en photo un monument, une statue, un lieu ou une œuvre d'art connue, et Claude l'identifie puis l'explique avec date, auteur, anecdotes et sources vérifiées sur le web, puis on peut poser des questions et retrouver ses découvertes. Page mobile en français à gros boutons, lisible en plein soleil, en mode clair et sombre. Proche d'un audioguide ou d'une appli de reconnaissance de lieux.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111214);--ink:light-dark(#111111,#f1f1ef);--mute:light-dark(#5b5b5f,#a4a5ab);
+--line:light-dark(#dcdcde,#2e2f34);--soft:light-dark(#f5f5f4,#1a1b1e);
+--pri:light-dark(#1747c4,#8fb0ff);--on-pri:light-dark(#ffffff,#0d1430);
+--warn:light-dark(#9a5b00,#e8b35a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:600px;margin:0 auto;padding:20px 18px 48px}
+h1{font-size:26px;line-height:1.15;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:clamp(28px,7.5vw,36px);line-height:1.1;font-weight:600;margin:0;letter-spacing:-.015em}
+h3{font-size:18px;margin:28px 0 8px;font-weight:600}
+p{margin:0 0 12px}
+.lead{color:var(--mute);font-size:16px;margin:0 0 18px}
+.hero{display:grid;gap:10px;margin:0 0 22px}
+.shot{aspect-ratio:4/3;border:1px solid var(--line);border-radius:6px;background:var(--soft);display:grid;place-items:center;text-align:center;padding:16px;color:var(--mute);font-size:15px;overflow:hidden}
+.shot:has(img){padding:0;border:0}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot svg{width:36px;height:36px;margin-bottom:6px}
+button,.btn{font:inherit;font-weight:600;font-size:17px;min-height:54px;border-radius:8px;border:0;padding:12px 16px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.b1{background:var(--ink);color:var(--bg)}
+.b2{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.b3{background:var(--pri);color:var(--on-pri)}
+.b4{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible,.btn:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+label{font-weight:600;font-size:15px;display:block;margin:0 0 6px}
+input[type=text]{font:inherit;font-size:17px;width:100%;min-height:52px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px}
+input[type=text]:focus{border-color:var(--ink);outline:0}
+.hint{font-size:15px;color:var(--mute);margin:6px 0 18px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.status{padding:2px 0 2px 14px;margin:20px 0;font-weight:600;border-left:3px solid var(--ink)}
+.status.err{border-color:var(--bad)}
+.status p{font-weight:400;color:var(--mute);margin:4px 0 0}
+.status button{margin-top:12px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .9s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.res{margin-top:28px;padding-top:20px;border-top:1px solid var(--ink)}
+.where{font-size:17px;color:var(--mute);margin:6px 0 0}
+.facts{margin:20px 0 0;border-top:1px solid var(--line)}
+.facts>div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--mute);font-size:15px}
+.facts dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.bar{height:3px;background:var(--line);margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ink)}
+ul,ol{padding-left:20px;margin:0}li{margin:0 0 10px}
+.alts button{background:transparent;color:var(--ink);border:1px solid var(--line);justify-content:flex-start;text-align:left;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:8px;font-weight:500}
+.alts small{font-weight:400;font-size:15px;color:var(--mute)}
+.warn{border-left:3px solid var(--warn);padding:2px 0 2px 14px;margin:20px 0;font-size:16px}
+.warn b{display:block;font-weight:600;color:var(--warn);margin-bottom:2px}
+.warn ul{margin-top:6px}
+.src{font-size:15px}
+.src a{color:var(--pri);overflow-wrap:anywhere;text-underline-offset:2px}
+.src small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.foot{font-size:13px;color:var(--mute);margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
+.qa{margin-top:32px;padding-top:6px;border-top:1px solid var(--line)}
+.q{font-weight:600;margin:20px 0 6px}
+.a{border-left:2px solid var(--line);padding-left:14px}
+.a p:last-child{margin:0}
+.a .src{margin-top:8px}
+.ask{display:grid;gap:10px;margin-top:18px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400}
+.chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{width:auto;min-height:44px;font-size:15px;font-weight:400;padding:8px 12px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.hist{margin-top:40px}
+.hist h2{font-size:22px}
+.hist .hint{margin-bottom:8px}
+#histList{border-top:1px solid var(--line)}
+.hi{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line)}
+.hi .open{background:transparent;color:var(--ink);justify-content:flex-start;text-align:left;flex-direction:column;align-items:flex-start;gap:0;padding:12px 0;min-height:64px;border-radius:0;font-weight:500}
+.hi .open small{font-weight:400;font-size:14px;color:var(--mute)}
+.hi .del{width:auto;min-height:44px;background:transparent;color:var(--mute);font-size:14px;font-weight:400;padding:0 4px 0 12px}
+.hi .del.sure{color:var(--bad);font-weight:600}
+.badge{display:block;color:var(--mute);font-size:14px;margin-bottom:10px}
+.top{margin-top:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Quel est ce monument&nbsp;? (less tokens)</h1>
+<p class="lead">Photographiez un monument, une statue, un lieu ou une œuvre d'art connue. Claude l'identifie et vous l'explique.</p>
+
+<section class="hero" aria-label="Photo">
+  <div class="shot" id="shot">
+    <div id="ph">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <div>Aucune photo</div>
+    </div>
+  </div>
+  <label class="btn b1" for="cam" id="camLbl">Prendre une photo</label>
+  <input class="vh" type="file" id="cam" accept="image/*" capture="environment">
+  <label class="btn b2" for="gal">Choisir dans la galerie</label>
+  <input class="vh" type="file" id="gal" accept="image/*">
+</section>
+
+<label for="city">Ville ou musée (facultatif)</label>
+<input type="text" id="city" placeholder="Ex. : Lyon, musée d'Orsay" autocomplete="off" enterkeyhint="done">
+<p class="hint">Cela aide beaucoup à éviter les confusions. Au musée, cadrez aussi le cartel si possible.</p>
+
+<button class="b3" id="go" disabled>Analyser la photo</button>
+<button class="b4" id="stop" hidden>Arrêter</button>
+
+<div id="status" role="status" aria-live="polite"></div>
+<article class="res" id="res" hidden></article>
+
+<section class="qa" id="qa" hidden aria-label="Questions de suivi">
+  <h3 id="qaTitle">Une question sur ce lieu&nbsp;?</h3>
+  <div id="qaList"></div>
+  <div class="ask">
+    <label for="q" class="vh">Votre question</label>
+    <input type="text" id="q" placeholder="Ex. : Peut-on visiter l'intérieur ?" enterkeyhint="send" autocomplete="off">
+    <label class="chk" id="webBox" for="qWeb" hidden><input type="checkbox" id="qWeb"> Vérifier sur le web (utilise plus de tokens)</label>
+    <button class="b3" id="askBtn">Demander</button>
+    <button class="b4" id="askStop" hidden>Arrêter</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="qaStatus" role="status" aria-live="polite"></div>
+  <button class="b4 top" id="newPhoto">Nouvelle photo</button>
+</section>
+
+<section class="hist" aria-label="Historique">
+  <h2>Mes découvertes</h2>
+  <p class="hint">Texte seulement, sans photos. Rouvrir une découverte ne relance aucune analyse.</p>
+  <div id="histList"></div>
+</section>
+
+<p class="foot">Version économe : 2 recherches web au maximum par photo, aucune pour les questions sauf si vous cochez la case. Chaque analyse ou question utilise votre forfait Claude, uniquement quand vous appuyez sur un bouton. La photo est réduite avant l'envoi et n'est pas conservée.</p>
+</main>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#city,#q').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl = u => typeof u === 'string' && /^https?:\/\//i.test(u);
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const smooth = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
+const paras = t => String(t || '').replace(/\*\*(.+?)\*\*/g, '$1').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
+const arr = x => Array.isArray(x) ? x : [];
+const timeout = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko({code: 'timeout'}), ms))]);
+
+let sample = null, caps = null, blob = null, previewUrl = null, ctl = null, busy = false;
+let cur = null, hist = [], store = null;
+
+const status = (html, err, el = 'status') => { const s = $(el); s.className = html ? 'status' + (err ? ' err' : '') : ''; s.innerHTML = html || ''; };
+const refresh = () => {
+  $('go').disabled = !blob || !sample || busy;
+  $('askBtn').disabled = !sample || busy;
+};
+
+// --- Claude ---
+(async () => {
+  try { sample = await window.claude?.use?.('sample'); } catch { sample = null; }
+  if (!sample) { status('<b>Analyse indisponible ici</b><p>Ouvrez cette page depuis claude.ai ou l\'app Claude, connecté à votre compte. L\'historique reste consultable.</p>', true); refresh(); return; }
+  try { caps = await sample.limits(); } catch { caps = null; }
+  if (caps && !caps.images) status('<b>Envoi de photos indisponible</b><p>Cette vue ne permet pas d\'envoyer d\'images à Claude. Essayez de mettre à jour l\'app Claude ou d\'ouvrir la page dans le navigateur.</p>', true);
+  refresh();
+})();
+
+// --- Historique : votre espace privé sur claude.ai, sinon ce navigateur ---
+const LS = 'monuments-less.hist.v1';
+const local = {
+  kind: 'local',
+  async list() { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch { return []; } },
+  async put(e) { const l = (await this.list()).filter(x => x.id !== e.id); l.push(e); localStorage.setItem(LS, JSON.stringify(l.slice(-200))); },
+  async del(id) { localStorage.setItem(LS, JSON.stringify((await this.list()).filter(x => x.id !== id))); }
+};
+async function remote() {
+  const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+  if (!db || !user) return null;
+  const uid = await user.id();
+  if (!uid) return null;
+  const base = 'data/users/' + uid;
+  return {
+    kind: 'db',
+    async list() { const s = await db.collection(base).get(); return s.docs.map(d => d.data()); },
+    async put(e) { await db.doc(base + '/' + e.id).set(JSON.parse(JSON.stringify(e))); },
+    async del(id) { await db.doc(base + '/' + id).delete(); }
+  };
+}
+const storeReady = (async () => {
+  $('histList').innerHTML = '<p class="hint"><span class="spin"></span>Chargement…</p>';
+  try { store = await timeout(remote(), 10000); } catch { store = null; }
+  store = store || local;
+  try { hist = arr(await timeout(store.list(), 10000)); }
+  catch { hist = []; $('histList').innerHTML = '<p class="hint">Historique indisponible pour le moment. Rechargez la page plus tard.</p>'; return; }
+  hist.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  renderHist();
+})();
+
+const fmt = ts => { try { return new Date(ts).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}); } catch { return ''; } };
+function renderHist() {
+  $('histList').innerHTML = hist.length
+    ? hist.map(e => `<div class="hi"><button class="open" data-id="${esc(e.id)}">${esc(e.nom || 'Lieu')}<small>${esc([e.ville, fmt(e.savedAt)].filter(Boolean).join(' · '))}${arr(e.qa).length ? ' · ' + arr(e.qa).length + ' question' + (arr(e.qa).length > 1 ? 's' : '') : ''}</small></button><button class="del" data-del="${esc(e.id)}" aria-label="Supprimer ${esc(e.nom || '')}">Supprimer</button></div>`).join('')
+    : '<p class="hint">Vos découvertes apparaîtront ici après votre première analyse.</p>';
+}
+async function save(e) {
+  await storeReady;
+  try { await timeout(store.put(e), 10000); return true; } catch { return false; }
+}
+$('histList').addEventListener('click', async ev => {
+  const o = ev.target.closest('.open'), d = ev.target.closest('.del');
+  if (o) {
+    const e = hist.find(x => x.id === o.dataset.id); if (!e) return;
+    cur = e; status(''); render(e, true);
+  } else if (d) {
+    if (!d.classList.contains('sure')) {
+      $('histList').querySelectorAll('.del.sure').forEach(b => { b.classList.remove('sure'); b.textContent = 'Supprimer'; });
+      d.classList.add('sure'); d.textContent = 'Confirmer'; return;
+    }
+    const id = d.dataset.del;
+    try { await timeout(store.del(id), 10000); } catch { d.textContent = 'Échec'; return; }
+    hist = hist.filter(x => x.id !== id);
+    if (cur?.id === id) { cur = null; $('res').hidden = true; $('qa').hidden = true; }
+    renderHist();
+  }
+});
+
+// --- Photo : réduite à 1024 px, JPEG ---
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const max = 1024, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.8));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function onPick(e) {
+  const f = e.target.files?.[0]; e.target.value = '';
+  if (!f) return;
+  status('<span class="spin"></span>Préparation de la photo…');
+  try { blob = await shrink(f); if (!blob) throw 0; }
+  catch { blob = null; status('<b>Photo illisible</b><p>Ce fichier n\'a pas pu être ouvert. Essayez une autre photo (JPEG ou PNG).</p>', true); refresh(); return; }
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = URL.createObjectURL(blob);
+  $('shot').innerHTML = '<img alt="Votre photo">'; $('shot').firstChild.src = previewUrl;
+  $('camLbl').textContent = 'Reprendre une photo';
+  cur = null; $('res').hidden = true; $('qa').hidden = true;
+  status('');
+  refresh();
+  $('go').scrollIntoView({behavior: smooth(), block: 'center'});
+}
+$('cam').addEventListener('change', onPick);
+// Clavier : « OK » ou toucher ailleurs le ferme
+$('city').addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter') return;
+  ev.preventDefault(); $('city').blur();
+  setTimeout(() => $('go').scrollIntoView({behavior: smooth(), block: 'center'}), 250);
+});
+document.addEventListener('pointerdown', ev => {
+  const a = document.activeElement;
+  if (a && a.tagName === 'INPUT' && a.type === 'text' && !ev.target.closest('input,button,label')) a.blur();
+});
+$('gal').addEventListener('change', onPick);
+$('newPhoto').addEventListener('click', () => window.scrollTo({top: 0, behavior: smooth()}));
+
+// --- Prompt d'identification ---
+const prompt = (city, hint, web) => `Tu es un guide culturel expert. La photo jointe a été prise par un visiteur.
+${city ? `Le visiteur indique se trouver à : « ${city} ».` : 'Le visiteur n\'a pas indiqué où il se trouve.'}
+${hint ? `Le visiteur pense qu'il s'agit de : « ${hint} ». Vérifie si c'est cohérent avec la photo.` : ''}
+
+Tâche :
+1. Regarde la photo. Si elle est trop floue, sombre ou cadrée pour juger, statut "floue". Sont acceptés : les monuments, statues, bâtiments et lieux notables (type "monument"), et les œuvres d'art connues comme les tableaux, sculptures de musée ou installations (type "oeuvre"). Une statue ou sculpture dans l'espace public est de type "monument". S'il n'y a rien de tout cela, statut "aucun". Le street art (fresque, pochoir, tag, collage) n'est pas encore pris en charge : statut "aucun", en le disant dans "message".
+2. Sinon, identifie le sujet. Si un cartel ou une signature est lisible, sers-t'en. ${web ? 'Budget strict : 2 recherches web au maximum, jamais une de plus. La première confirme le nom, la date et l\'auteur ; la seconde, seulement si elle est utile, vérifie les anecdotes. Choisis de préférence des anecdotes déjà confirmées par ces résultats. Si le statut est "floue" ou "aucun", ne fais aucune recherche.' : 'La recherche web n\'est pas disponible.'}
+3. N'invente rien. N'attribue une œuvre à un artiste que si tu reconnais cette œuvre précise, ou si le cartel, la signature ou une source le confirme : un style ressemblant ne suffit pas. Si tu ne reconnais pas l'œuvre, baisse la confiance, mets "Inconnu" comme auteur et décris ce qu'on voit. Si la photo montre une copie, une affiche ou un écran, identifie l'original et précise-le dans l'explication. Si tu hésites entre plusieurs possibilités (confiance < 60), statut "doute" et propose 2 ou 3 possibilités dans "alternatives", en remplissant quand même les champs pour le plus probable.
+4. Liste dans "non_verifie" chaque affirmation que tu n'as pas pu confirmer par une source web, sans faire de recherche supplémentaire pour la raccourcir.
+
+Réponds UNIQUEMENT avec un objet JSON, en français, de cette forme :
+{"statut":"ok|doute|floue|aucun","type":"monument|oeuvre","confiance":0-100,"nom":"nom du lieu ou titre de l'œuvre","musee":"œuvre seulement : musée ou lieu où l'original est conservé, sinon vide","technique":"œuvre seulement : ex. huile sur toile, sinon vide","ville":"","pays":"","date":"ex. 1163-1345","auteur":"architecte ou artiste, ou \\"Inconnu\\"","explication":"environ 150 mots, clairs et vivants","anecdotes":["2 ou 3 anecdotes courtes et vérifiées"],"alternatives":[{"nom":"","ville":"ville, ou artiste pour une œuvre","raison":"pourquoi c'est possible"}],"non_verifie":["affirmation non confirmée"],"sources":[{"titre":"","url":"https://..."}],"message":"si floue ou aucun : une phrase pour le visiteur"}`;
+
+function parse(text) {
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  if (a < 0 || b <= a) throw {code: 'invalid_json'};
+  try { return JSON.parse(text.slice(a, b + 1)); } catch { throw {code: 'invalid_json'}; }
+}
+function mergeSources(...lists) {
+  const seen = new Set(), out = [];
+  for (const s of lists.flat()) {
+    const url = s?.url; if (!okUrl(url) || seen.has(url)) continue;
+    seen.add(url); out.push({url, titre: String(s.title || s.titre || url).slice(0, 200)});
+  }
+  return out.slice(0, 8);
+}
+
+// --- Messages d'erreur ---
+function errMsg(e) {
+  const c = e?.code;
+  if (c === 'rate_limited' && e.reason === 'usage_limit') return ['Limite de votre forfait Claude atteinte', 'Vous pourrez recommencer quand votre forfait sera renouvelé. L\'historique reste consultable.', false];
+  if (c === 'rate_limited') return ['Trop de demandes d\'affilée', 'Patientez une minute, puis appuyez à nouveau sur le bouton.', true];
+  if (c === 'not_granted') return ['Autorisation refusée', 'Vous n\'avez pas autorisé cette page à utiliser Claude. Rechargez la page et choisissez « Autoriser ».', false];
+  if (c === 'sampling_disabled' || c === 'capability_disabled' || c === 'not_declared') return ['Claude indisponible', 'Votre compte ou votre organisation ne permet pas à cette page d\'utiliser Claude.', false];
+  if (c === 'images_unavailable') return ['Envoi de photos indisponible', 'Cette vue de Claude ne permet pas d\'envoyer d\'images. Mettez l\'app à jour ou ouvrez la page dans le navigateur.', false];
+  if (c === 'session_expired') return ['Session expirée', 'Reconnectez-vous à Claude, puis revenez sur cette page.', false];
+  if (c === 'image_rejected') return ['Photo refusée', 'Ce format ou cette taille n\'est pas accepté. Essayez une autre photo.', false];
+  if (c === 'refused') return ['Demande refusée', 'Claude n\'a pas pu traiter cette demande. Essayez autrement.', false];
+  if (c === 'invalid_json' || c === 'empty_completion') return ['Réponse incomplète', 'La réponse de Claude n\'a pas pu être lue. Vous pouvez réessayer une fois.', true];
+  if (!navigator.onLine) return ['Pas de réseau', 'Vérifiez votre connexion, puis réessayez.', true];
+  return ['Connexion interrompue', 'Le service n\'a pas répondu. Vous pouvez réessayer une fois.', true];
+}
+
+// --- Analyse (uniquement sur appui) ---
+async function analyse(hint) {
+  if (!blob || !sample || busy) return;
+  document.activeElement?.blur?.();
+  if (!navigator.onLine) { status('<b>Pas de réseau</b><p>Connectez-vous à Internet, puis appuyez sur « Analyser ».</p>', true); return; }
+  busy = true; refresh();
+  $('res').hidden = true; $('qa').hidden = true;
+  $('stop').hidden = false;
+  const web = !!caps?.webSearch;
+  status('<span class="spin"></span>Analyse et vérification sur le web… <p>Cela prend souvent 15 à 40 secondes.</p>');
+  ctl = new AbortController();
+  const city = $('city').value.trim().slice(0, 80);
+  try {
+    const r = await sample(prompt(city, hint, web), {images: blob, webSearch: web, signal: ctl.signal});
+    const d = parse(r.text);
+    const st = String(d.statut || '').toLowerCase();
+    if (st === 'floue') { status(`<b>Photo trop floue ou trop sombre</b><p>${esc(d.message || 'Reprenez la photo en vous rapprochant, bien en face, sans contre-jour.')}</p>`, true); return; }
+    if (st === 'aucun') { status(`<b>Ni monument ni œuvre reconnus</b><p>${esc(d.message || 'Cadrez le monument ou l\'œuvre en entier, sans reflet, puis réessayez.')}</p>`, true); return; }
+    const s = v => String(v ?? '').slice(0, 2000);
+    const e = {
+      id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      savedAt: Date.now(), statut: st === 'doute' ? 'doute' : 'ok',
+      confiance: Math.max(0, Math.min(100, Number(d.confiance) || 0)),
+      type: d.type === 'oeuvre' ? 'oeuvre' : 'monument',
+      nom: s(d.nom), musee: s(d.musee), technique: s(d.technique), ville: s(d.ville), pays: s(d.pays), date: s(d.date), auteur: s(d.auteur),
+      explication: s(d.explication),
+      anecdotes: arr(d.anecdotes).slice(0, 3).map(s),
+      alternatives: arr(d.alternatives).filter(a => a && a.nom).slice(0, 3).map(a => ({nom: s(a.nom), ville: s(a.ville), raison: s(a.raison)})),
+      non_verifie: arr(d.non_verifie).filter(Boolean).slice(0, 8).map(s),
+      sources: mergeSources(arr(r.sources), arr(d.sources)),
+      web, villeSaisie: city, qa: []
+    };
+    cur = e;
+    status('');
+    render(e, false);
+    if (e.nom) {
+      if (await save(e)) { hist.unshift(e); renderHist(); }
+      else status('<b>Non enregistré dans l\'historique</b><p>Le résultat reste affiché, mais il n\'a pas pu être sauvegardé.</p>', true);
+    }
+  } catch (e) {
+    if (e?.code === 'cancelled') status('Analyse arrêtée.');
+    else {
+      const [t, p, retry] = errMsg(e);
+      status(`<b>${esc(t)}</b><p>${esc(p)}</p>${retry ? '<button class="b3" id="retry">Réessayer</button>' : ''}`, true);
+      if (retry) $('retry').onclick = () => analyse(hint);
+    }
+  } finally {
+    busy = false; ctl = null; $('stop').hidden = true; refresh();
+  }
+}
+$('go').addEventListener('click', () => analyse());
+$('stop').addEventListener('click', () => ctl?.abort());
+
+// --- Affichage d'une découverte ---
+const srcList = l => `<ul class="src">${l.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.titre)}</a><small>${esc(host(s.url))}</small></li>`).join('')}</ul>`;
+function render(e, fromHist) {
+  const conf = e.confiance;
+  const lvl = conf >= 80 ? 'Élevée' : conf >= 60 ? 'Moyenne' : 'Faible';
+  const art = e.type === 'oeuvre';
+  const where = [e.musee, e.ville, e.pays].filter(Boolean).join(', ');
+  const alts = arr(e.alternatives), canRetry = !fromHist && !!blob;
+  $('res').innerHTML = `
+    ${fromHist ? `<span class="badge">Depuis l'historique, ${esc(fmt(e.savedAt))}. Aucune analyse relancée.</span>` : ''}
+    <h2>${esc(e.nom || (art ? 'Œuvre non identifiée' : 'Lieu non identifié'))}</h2>
+    ${where ? `<p class="where">${esc(where)}</p>` : ''}
+    <dl class="facts">
+      <div><dt>Date</dt><dd>${esc(e.date || '—')}</dd></div>
+      <div><dt>${art ? 'Artiste' : 'Architecte ou artiste'}</dt><dd>${esc(e.auteur || '—')}</dd></div>
+      ${e.technique ? `<div><dt>Technique</dt><dd>${esc(e.technique)}</dd></div>` : ''}
+      <div><dt>Confiance</dt><dd>${lvl} · ${conf} %<div class="bar" aria-hidden="true"><i style="width:${conf}%"></i></div></dd></div>
+    </dl>
+    ${(e.statut === 'doute' || conf < 60) ? `<div class="warn"><b>Identification incertaine</b>${alts.length ? 'Comparez avec les autres possibilités ci-dessous' : 'Prenez ce résultat avec prudence'}${canRetry ? ', ou indiquez la ville ou le musée et relancez' : ''}.</div>` : ''}
+    ${e.explication ? `<h3>Explication</h3>${paras(e.explication)}` : ''}
+    ${arr(e.anecdotes).length ? `<h3>Anecdotes</h3><ul>${e.anecdotes.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+    ${alts.length ? `<h3>Autres possibilités</h3>${canRetry
+      ? `<p class="hint" style="margin-top:0">Touchez une proposition pour relancer l'analyse avec cette piste.</p><div class="alts">${alts.map((a, i) => `<button data-i="${i}">${esc(a.nom)}${a.ville ? ' — ' + esc(a.ville) : ''}<small>${esc(a.raison)}</small></button>`).join('')}</div>`
+      : `<ul>${alts.map(a => `<li><b>${esc(a.nom)}</b>${a.ville ? ' — ' + esc(a.ville) : ''}<br><span class="hint">${esc(a.raison)}</span></li>`).join('')}</ul>`}` : ''}
+    ${!e.web ? `<div class="warn"><b>Non vérifié sur le web</b>La recherche web n'était pas disponible : ces informations viennent de la mémoire de Claude.</div>` : ''}
+    ${arr(e.non_verifie).length ? `<div class="warn"><b>Non vérifié</b><ul>${e.non_verifie.map(u => `<li>${esc(u)}</li>`).join('')}</ul></div>` : ''}
+    <h3>Sources</h3>
+    ${arr(e.sources).length ? srcList(e.sources) : '<p class="hint">Aucune source trouvée : considérez ces informations comme non vérifiées.</p>'}
+  `;
+  if (canRetry) $('res').querySelectorAll('.alts button').forEach(b => b.addEventListener('click', () => {
+    const a = alts[+b.dataset.i]; analyse(a.nom + (a.ville ? ', ' + a.ville : ''));
+  }));
+  $('res').hidden = false;
+  $('qaTitle').textContent = art ? 'Une question sur cette œuvre\u00a0?' : 'Une question sur ce lieu\u00a0?';
+  $('q').placeholder = art ? 'Ex. : Que représente-t-elle ?' : 'Ex. : Peut-on visiter l\'intérieur ?';
+  renderChips(art);
+  $('webBox').hidden = !caps?.webSearch; $('qWeb').checked = false;
+  renderQA();
+  status('', false, 'qaStatus');
+  $('qa').hidden = false;
+  $('res').scrollIntoView({behavior: smooth(), block: 'start'});
+}
+
+// --- Questions de suivi ---
+const SUGG = ['Peut-on le visiter ?', 'Que voir juste autour ?', 'Pourquoi ce style ?', 'Qui l\'a commandé ?'];
+const SUGG_ART = ['Que représente-t-elle ?', 'Quels détails regarder ?', 'Pourquoi est-elle célèbre ?', 'Quelle technique ?'];
+function renderChips(art) { $('chips').innerHTML = (art ? SUGG_ART : SUGG).map(q => `<button type="button">${esc(q)}</button>`).join(''); }
+$('chips').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { $('q').value = b.textContent; $('q').focus(); } });
+
+function renderQA() {
+  $('qaList').innerHTML = arr(cur?.qa).map(x => `<p class="q">${esc(x.q)}</p><div class="a">${paras(x.a)}${arr(x.sources).length ? srcList(x.sources) : ''}</div>`).join('');
+}
+async function ask() {
+  const q = $('q').value.trim().slice(0, 500);
+  if (!q || !cur || !sample || busy) return;
+  if (!navigator.onLine) { status('<b>Pas de réseau</b><p>Connectez-vous à Internet, puis appuyez sur « Demander ».</p>', true, 'qaStatus'); return; }
+  $('q').blur();
+  busy = true; refresh();
+  $('askStop').hidden = false;
+  const web = !!caps?.webSearch && $('qWeb').checked;
+  const fiche = JSON.stringify({type: cur.type, nom: cur.nom, musee: cur.musee, technique: cur.technique, ville: cur.ville, pays: cur.pays, date: cur.date, auteur: cur.auteur, explication: cur.explication, anecdotes: cur.anecdotes});
+  const rules = `Tu es un guide culturel. Le visiteur se trouve devant ce lieu ou cette œuvre, identifié plus tôt (fiche ci-dessous). Réponds en français à ses questions sur ce sujet : 120 mots maximum, texte simple sans Markdown ni titres. ${web ? 'Vérifie les faits avec une seule recherche web. ' : ''}Si tu n'es pas sûr d'un fait, dis-le clairement ; n'invente rien. Si la question n'a pas de rapport avec le sujet, réponds en une phrase.\n\nFiche : ${fiche}`;
+  const turns = [{role: 'user', content: rules}];
+  for (const x of arr(cur.qa).slice(-4)) turns.push({role: 'user', content: x.q}, {role: 'assistant', content: x.a});
+  turns.push({role: 'user', content: q});
+  const live = document.createElement('div');
+  live.innerHTML = `<p class="q">${esc(q)}</p><div class="a"><p><span class="spin"></span>Réflexion…</p></div>`;
+  $('qaList').append(live);
+  status('', false, 'qaStatus');
+  ctl = new AbortController();
+  try {
+    const r = await sample(turns, {webSearch: web, cache: false, signal: ctl.signal,
+      onText: ({text}) => { live.querySelector('.a').innerHTML = paras(text); }});
+    const x = {q, a: r.text.slice(0, 4000), sources: mergeSources(arr(r.sources)), at: Date.now()};
+    cur.qa = [...arr(cur.qa), x].slice(-30);
+    $('q').value = ''; $('qWeb').checked = false;
+    renderQA();
+    if (!(await save(cur))) status('<b>Réponse non enregistrée</b><p>Elle reste affichée, mais n\'a pas pu être ajoutée à l\'historique.</p>', true, 'qaStatus');
+    renderHist();
+  } catch (e) {
+    live.remove();
+    if (e?.code !== 'cancelled') {
+      const [t, p] = errMsg(e);
+      status(`<b>${esc(t)}</b><p>${esc(p)}</p>`, true, 'qaStatus');
+    }
+  } finally {
+    busy = false; ctl = null; $('askStop').hidden = true; refresh();
+  }
+}
+$('askBtn').addEventListener('click', ask);
+$('q').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ask(); } });
+$('askStop').addEventListener('click', () => ctl?.abort());
+}
+</script>
+</body>
+</html>

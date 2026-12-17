@@ -2,19 +2,17 @@
 
 Prenez un monument ou une œuvre d'art connue en photo : l'app l'identifie et vous l'explique.
 
-## Lancer l'app
+## Ouvrir l'app
 
-| | Ouvrir | Ajouter à l'iPhone |
+| Version | Lien | Compte Claude |
 |---|---|---|
-| **Originale** | [▶ Ouvrir](https://claude.ai/artifact/3WY1TZMgBKkwXucaa1GaVU) | [📱 Installer](https://lvr75k.github.io/claude-monuments/originale/) |
-| **Less tokens** (2 recherches web au maximum par photo) | [▶ Ouvrir](https://claude.ai/artifact/WfNzWCJDZ7CnS4mUxtZVX4) | [📱 Installer](https://lvr75k.github.io/claude-monuments/less-tokens/) |
+| **Originale** : explications vérifiées sur le web | [Ouvrir](https://claude.ai/artifact/3WY1TZMgBKkwXucaa1GaVU) | nécessaire |
+| **Less tokens** : 2 recherches web au maximum par photo | [Ouvrir](https://claude.ai/artifact/WfNzWCJDZ7CnS4mUxtZVX4) | nécessaire |
+| **Gratuite** (à l'essai) : lieux proches et résumés de Wikipédia | [Ouvrir](https://lvr75k.github.io/claude-monuments/code/gratuite/) | non |
 
-Un compte Claude est nécessaire. Les pages « Installer » sont dans le dossier `docs/` et servies par GitHub Pages.
+## Contenu du dépôt
 
-## Code
-
-| Version | Branche |
+| Dossier | Contenu |
 |---|---|
-| Originale | [`claude/sleepy-galileo-mvvxhy`](https://github.com/lvr75k/claude-monuments/tree/claude/sleepy-galileo-mvvxhy) |
-| Less tokens | [`less-tokens`](https://github.com/lvr75k/claude-monuments/tree/less-tokens) |
-| Gratuite | [`version-gratuite`](https://github.com/lvr75k/claude-monuments/tree/version-gratuite) |
+| [`telechargement/`](telechargement) | installer l'app sur iPhone, avec son icône |
+| [`code/`](code) | le code brut des trois versions |
