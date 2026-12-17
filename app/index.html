@@ -114,8 +114,8 @@ const netMsg = () => navigator.onLine ? 'Wikipédia ne répond pas. Réessayez d
 // --- 1. Photo, analysée par une IA (Cloudflare Workers AI) ---
 // En local (tests), on parle au Worker local et on utilise la clé de test Turnstile.
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const WORKER = LOCAL ? 'http://localhost:8787/identify' : 'https://monuments-photo.WORKERS_SUBDOMAIN.workers.dev/identify';
-const SITEKEY = LOCAL ? '1x00000000000000000000AA' : 'TURNSTILE_SITEKEY';
+const WORKER = LOCAL ? 'http://localhost:8787/identify' : 'https://monuments-photo.monuments-project.workers.dev/identify';
+const SITEKEY = LOCAL ? '1x00000000000000000000AA' : '0x4AAAAAAG0qZ9s9p-d8_upa';
 const SURE = 0.6; // en dessous, on dit clairement que l'IA n'est pas sûre
 let shots = 0;
 
