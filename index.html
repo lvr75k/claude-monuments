@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel est ce monument ?</title>
+<meta name="claude:search" content="Guide de visite de poche : on prend en photo un monument, une statue ou un lieu, et Claude l'identifie puis l'explique avec date, auteur, anecdotes et sources vérifiées sur le web. Page mobile en français à gros boutons, lisible en plein soleil, en mode clair et sombre. Proche d'un audioguide ou d'une appli de reconnaissance de lieux.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0f14);--ink:light-dark(#0b0b0c,#f5f5f2);--mute:light-dark(#4a4a50,#b9bac2);
+--pri:light-dark(#1f45c8,#8aa8ff);--on-pri:light-dark(#ffffff,#0b1020);
+--acc:#ffd400;--card:light-dark(#f2f3f7,#181b23);--line:light-dark(#d4d6de,#2c3040);
+--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1f45c8,#8aa8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:clamp(30px,8vw,44px);line-height:1.05;font-weight:800;margin:6px 0 4px;letter-spacing:-.01em}
+h2{font-size:clamp(28px,7.5vw,40px);line-height:1.05;font-weight:800;margin:0}
+h3{font-size:19px;margin:24px 0 8px;font-weight:800}
+p{margin:0 0 12px}
+.lead{color:var(--mute);margin:0 0 16px}
+.hero{background:var(--pri);color:var(--on-pri);border-radius:22px;padding:18px;display:grid;gap:12px;margin:12px 0 16px}
+.shot{aspect-ratio:4/3;border-radius:14px;background:light-dark(rgba(255,255,255,.14),rgba(0,0,0,.25)) center/cover no-repeat;display:grid;place-items:center;text-align:center;padding:16px;font-weight:700;overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.shot svg{width:84px;height:84px;opacity:.9}
+button,.btn{font:inherit;font-weight:800;font-size:19px;min-height:60px;border-radius:16px;border:0;padding:14px 18px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.b1{background:var(--acc);color:#111}
+.b2{background:transparent;color:inherit;border:3px solid currentColor}
+.b3{background:var(--ink);color:var(--bg)}
+.b4{background:transparent;color:var(--pri);border:3px solid var(--pri);min-height:52px;font-size:17px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{font-weight:800;display:block;margin:0 0 6px}
+input[type=text]{font:inherit;font-size:18px;width:100%;min-height:56px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px}
+.hint{font-size:15px;color:var(--mute);margin:6px 0 16px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.status{border-radius:16px;padding:16px;margin:16px 0;font-weight:700;background:var(--card);border-left:8px solid var(--pri)}
+.status.err{border-color:var(--bad)}
+.status p{font-weight:500;margin:6px 0 0}
+.status button{margin-top:12px}
+.spin{display:inline-block;width:22px;height:22px;border:4px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r 1s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.res{margin-top:8px}
+.meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:16px 0}
+.meta div{background:var(--card);border-radius:14px;padding:10px 12px}
+.meta b{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.meta span{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.conf{margin:12px 0 4px}
+.conf .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.conf .bar i{display:block;height:100%;background:var(--pri)}
+.conf .lbl{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px}
+.where{font-size:19px;font-weight:700;color:var(--mute);margin:6px 0 0}
+ul{padding-left:22px;margin:0}li{margin:0 0 10px}
+.alts button{background:var(--card);color:var(--ink);border:3px solid var(--line);justify-content:flex-start;text-align:left;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:10px;min-height:64px}
+.alts small{font-weight:500;font-size:15px;color:var(--mute)}
+.warn{background:light-dark(#fff6c2,#3a3205);border-radius:14px;padding:12px 14px;margin:16px 0;font-size:16px}
+.warn b{display:block;margin-bottom:4px}
+.src a{color:var(--pri);font-weight:700;overflow-wrap:anywhere}
+.src small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.foot{font-size:14px;color:var(--mute);margin-top:28px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Quel est ce monument&nbsp;?</h1>
+<p class="lead">Photographiez un monument, une statue ou un lieu. Claude l'identifie et vous l'explique.</p>
+
+<section class="hero" aria-label="Photo">
+  <div class="shot" id="shot">
+    <div id="ph">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <div>Aucune photo pour l'instant</div>
+    </div>
+  </div>
+  <label class="btn b1" for="cam" id="camLbl">Prendre une photo</label>
+  <input class="vh" type="file" id="cam" accept="image/*" capture="environment">
+  <label class="btn b2" for="gal">Choisir dans la galerie</label>
+  <input class="vh" type="file" id="gal" accept="image/*">
+</section>
+
+<label for="city">Ville (facultatif)</label>
+<input type="text" id="city" placeholder="Ex. : Lyon" autocomplete="address-level2" enterkeyhint="done">
+<p class="hint">Indiquer la ville aide beaucoup à éviter les confusions.</p>
+
+<button class="b3" id="go" disabled>Analyser la photo</button>
+<button class="b4" id="stop" hidden>Arrêter</button>
+
+<div id="status" role="status" aria-live="polite"></div>
+<article class="res" id="res" hidden></article>
+
+<p class="foot">Chaque analyse utilise votre forfait Claude, uniquement quand vous appuyez sur « Analyser ». La photo est réduite avant l'envoi et n'est pas conservée.</p>
+</main>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#city').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl = u => typeof u === 'string' && /^https?:\/\//i.test(u);
+
+let sample = null, caps = null, blob = null, previewUrl = null, ctl = null, busy = false;
+
+const status = (html, err) => { const s = $('status'); s.className = html ? 'status' + (err ? ' err' : '') : ''; s.innerHTML = html || ''; };
+
+// --- Claude ---
+(async () => {
+  try { sample = await window.claude?.use?.('sample'); } catch { sample = null; }
+  if (!sample) { status('<b>Analyse indisponible ici</b><p>Ouvrez cette page depuis claude.ai ou l\'app Claude, connecté à votre compte.</p>', true); return; }
+  try { caps = await sample.limits(); } catch { caps = null; }
+  if (caps && !caps.images) status('<b>Envoi de photos indisponible</b><p>Cette vue ne permet pas d\'envoyer d\'images à Claude. Essayez de mettre à jour l\'app Claude ou d\'ouvrir la page dans le navigateur.</p>', true);
+  refresh();
+})();
+
+const refresh = () => { $('go').disabled = !blob || !sample || busy; };
+
+// --- Photo: réduite à 1024 px, JPEG ---
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const max = 1024, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.8));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function onPick(e) {
+  const f = e.target.files?.[0]; e.target.value = '';
+  if (!f) return;
+  status('<span class="spin"></span>Préparation de la photo…');
+  try { blob = await shrink(f); }
+  catch { blob = null; status('<b>Photo illisible</b><p>Ce fichier n\'a pas pu être ouvert. Essayez une autre photo (JPEG ou PNG).</p>', true); refresh(); return; }
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = URL.createObjectURL(blob);
+  $('shot').innerHTML = '<img alt="Votre photo">'; $('shot').firstChild.src = previewUrl;
+  $('camLbl').textContent = 'Reprendre une photo';
+  $('res').hidden = true; $('res').innerHTML = '';
+  status('');
+  refresh();
+  $('go').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center'});
+}
+$('cam').addEventListener('change', onPick);
+$('gal').addEventListener('change', onPick);
+
+// --- Prompt ---
+const prompt = (city, hint) => `Tu es un guide culturel expert. La photo jointe a été prise par un visiteur.
+${city ? `Le visiteur indique se trouver à : « ${city} ».` : 'Le visiteur n\'a pas indiqué de ville.'}
+${hint ? `Le visiteur pense qu'il s'agit de : « ${hint} ». Vérifie si c'est cohérent avec la photo.` : ''}
+
+Tâche :
+1. Regarde la photo. Si elle est trop floue, sombre ou cadrée pour juger, statut "floue". S'il n'y a ni monument, ni statue, ni bâtiment ou lieu notable, statut "aucun".
+2. Sinon, identifie le lieu. Utilise la recherche web pour vérifier le nom, la date, l'auteur et chaque anecdote.
+3. N'invente rien. Si tu hésites entre plusieurs lieux (confiance < 60), statut "doute" et propose 2 ou 3 lieux possibles dans "alternatives", en remplissant quand même les champs pour le plus probable.
+4. Liste dans "non_verifie" chaque affirmation que tu n'as pas pu confirmer par une source web.
+
+Réponds UNIQUEMENT avec un objet JSON, en français, de cette forme :
+{"statut":"ok|doute|floue|aucun","confiance":0-100,"nom":"","ville":"","pays":"","date":"ex. 1163-1345","auteur":"architecte ou artiste, ou \\"Inconnu\\"","explication":"environ 150 mots, clairs et vivants","anecdotes":["2 ou 3 anecdotes courtes et vérifiées"],"alternatives":[{"nom":"","ville":"","raison":"pourquoi c'est possible"}],"non_verifie":["affirmation non confirmée"],"sources":[{"titre":"","url":"https://..."}],"message":"si floue ou aucun : une phrase pour le visiteur"}`;
+
+function parse(text) {
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  if (a < 0 || b <= a) throw {code: 'invalid_json'};
+  try { return JSON.parse(text.slice(a, b + 1)); } catch { throw {code: 'invalid_json'}; }
+}
+
+// --- Messages d'erreur ---
+function errMsg(e) {
+  const c = e?.code;
+  if (c === 'rate_limited' && e.reason === 'usage_limit') return ['Limite de votre forfait Claude atteinte', 'Vous pourrez relancer l\'analyse quand votre forfait sera renouvelé.', false];
+  if (c === 'rate_limited') return ['Trop de demandes d\'affilée', 'Patientez une minute, puis appuyez à nouveau sur « Analyser ».', true];
+  if (c === 'not_granted') return ['Autorisation refusée', 'Vous n\'avez pas autorisé cette page à utiliser Claude. Rechargez la page et choisissez « Autoriser » pour analyser des photos.', false];
+  if (c === 'sampling_disabled' || c === 'capability_disabled' || c === 'not_declared') return ['Claude indisponible', 'Votre compte ou votre organisation ne permet pas à cette page d\'utiliser Claude.', false];
+  if (c === 'images_unavailable') return ['Envoi de photos indisponible', 'Cette vue de Claude ne permet pas d\'envoyer d\'images. Mettez l\'app à jour ou ouvrez la page dans le navigateur.', false];
+  if (c === 'session_expired') return ['Session expirée', 'Reconnectez-vous à Claude, puis revenez sur cette page.', false];
+  if (c === 'image_rejected') return ['Photo refusée', 'Ce format ou cette taille n\'est pas accepté. Essayez une autre photo.', false];
+  if (c === 'refused') return ['Analyse refusée', 'Claude n\'a pas pu traiter cette photo. Essayez une autre prise de vue.', false];
+  if (c === 'invalid_json' || c === 'empty_completion') return ['Réponse incomplète', 'La réponse de Claude n\'a pas pu être lue. Vous pouvez réessayer une fois.', true];
+  if (!navigator.onLine) return ['Pas de réseau', 'Vérifiez votre connexion, puis appuyez sur « Réessayer ».', true];
+  return ['Connexion interrompue', 'Le service n\'a pas répondu. Vous pouvez réessayer une fois.', true];
+}
+
+// --- Analyse (uniquement sur appui) ---
+async function analyse(hint) {
+  if (!blob || !sample || busy) return;
+  if (!navigator.onLine) { status('<b>Pas de réseau</b><p>Connectez-vous à Internet, puis appuyez sur « Analyser ».</p>', true); return; }
+  busy = true; refresh();
+  $('res').hidden = true;
+  $('stop').hidden = false;
+  const web = !!caps?.webSearch;
+  status('<span class="spin"></span>Analyse et vérification sur le web… <p>Cela prend souvent 20 à 60 secondes.</p>');
+  ctl = new AbortController();
+  const city = $('city').value.trim().slice(0, 80);
+  try {
+    const r = await sample(prompt(city, hint), {images: blob, webSearch: web, signal: ctl.signal});
+    const d = parse(r.text);
+    status('');
+    render(d, r.sources || [], web);
+  } catch (e) {
+    if (e?.code === 'cancelled') { status('Analyse arrêtée.'); }
+    else {
+      const [t, p, retry] = errMsg(e);
+      status(`<b>${esc(t)}</b><p>${esc(p)}</p>${retry ? '<button class="b3" id="retry">Réessayer</button>' : ''}`, true);
+      if (retry) $('retry').onclick = () => analyse(hint);
+    }
+  } finally {
+    busy = false; ctl = null; $('stop').hidden = true; refresh();
+  }
+}
+$('go').addEventListener('click', () => analyse());
+$('stop').addEventListener('click', () => ctl?.abort());
+
+// --- Affichage ---
+function render(d, webSources, web) {
+  const st = String(d.statut || '').toLowerCase();
+  if (st === 'floue') { status(`<b>Photo trop floue ou trop sombre</b><p>${esc(d.message || 'Reprenez la photo en vous rapprochant, bien en face, sans contre-jour.')}</p>`, true); return; }
+  if (st === 'aucun') { status(`<b>Aucun monument reconnu</b><p>${esc(d.message || 'Cadrez le monument, la statue ou la façade en entier, puis réessayez.')}</p>`, true); return; }
+
+  const conf = Math.max(0, Math.min(100, Number(d.confiance) || 0));
+  const lvl = conf >= 80 ? 'Élevée' : conf >= 60 ? 'Moyenne' : 'Faible';
+  const where = [d.ville, d.pays].filter(Boolean).join(', ');
+  const anec = (Array.isArray(d.anecdotes) ? d.anecdotes : []).slice(0, 3);
+  const alts = (Array.isArray(d.alternatives) ? d.alternatives : []).filter(a => a && a.nom).slice(0, 3);
+  const unv = (Array.isArray(d.non_verifie) ? d.non_verifie : []).filter(Boolean);
+
+  const seen = new Set(), srcs = [];
+  for (const s of [...webSources, ...(Array.isArray(d.sources) ? d.sources : [])]) {
+    const url = s?.url; if (!okUrl(url) || seen.has(url)) continue;
+    seen.add(url); srcs.push({url, titre: s.title || s.titre || url});
+  }
+
+  let host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
+  $('res').innerHTML = `
+    <h2>${esc(d.nom || 'Lieu non identifié')}</h2>
+    ${where ? `<p class="where">${esc(where)}</p>` : ''}
+    <div class="conf"><div class="lbl"><span>Confiance : ${lvl}</span><span>${conf} %</span></div><div class="bar"><i style="width:${conf}%"></i></div></div>
+    ${(st === 'doute' || conf < 60) ? `<div class="warn"><b>Identification incertaine</b>Vérifiez avec les lieux possibles ci-dessous, ou indiquez la ville et relancez.</div>` : ''}
+    <div class="meta">
+      <div><b>Date</b><span>${esc(d.date || '—')}</span></div>
+      <div><b>Architecte ou artiste</b><span>${esc(d.auteur || '—')}</span></div>
+    </div>
+    ${d.explication ? `<h3>Explication</h3><p>${esc(d.explication)}</p>` : ''}
+    ${anec.length ? `<h3>Anecdotes</h3><ul>${anec.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+    ${alts.length ? `<h3>Autres lieux possibles</h3><p class="hint" style="margin-top:0">Touchez un lieu pour relancer l'analyse avec cette piste.</p><div class="alts">${alts.map((a, i) => `<button data-i="${i}">${esc(a.nom)}${a.ville ? ' — ' + esc(a.ville) : ''}<small>${esc(a.raison || '')}</small></button>`).join('')}</div>` : ''}
+    ${!web ? `<div class="warn"><b>Non vérifié sur le web</b>La recherche web n'est pas disponible ici : ces informations viennent de la mémoire de Claude.</div>` : ''}
+    ${unv.length ? `<div class="warn"><b>Non vérifié</b><ul>${unv.map(u => `<li>${esc(u)}</li>`).join('')}</ul></div>` : ''}
+    <h3>Sources</h3>
+    ${srcs.length ? `<ul class="src">${srcs.slice(0, 8).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.titre)}</a><small>${esc(host(s.url))}</small></li>`).join('')}</ul>` : '<p class="hint">Aucune source trouvée : considérez ces informations comme non vérifiées.</p>'}
+  `;
+  $('res').querySelectorAll('.alts button').forEach(b => b.addEventListener('click', () => {
+    const a = alts[+b.dataset.i]; analyse(a.nom + (a.ville ? ', ' + a.ville : ''));
+  }));
+  $('res').hidden = false;
+  $('res').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+}
+}
+</script>
+</body>
+</html>
