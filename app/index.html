@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monuments autour de moi</title>
-<meta name="description" content="Prenez un monument en photo et retrouvez-le parmi les lieux proches décrits sur Wikipédia. Gratuit, sans compte.">
+<meta name="description" content="Prenez un monument en photo : l'app le reconnaît et affiche sa fiche Wikipédia. Gratuit, sans compte.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Monuments">
 <link rel="apple-touch-icon" sizes="180x180" href="icone.png">
 <link rel="icon" type="image/png" href="icone.png">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111,#f1f1ef);--mute:light-dark(#5b5b5f,#a4a5ab);--line:light-dark(#dcdcde,#2e2f34);--soft:light-dark(#f5f5f4,#1a1b1e);--pri:light-dark(#0b6b4f,#7fd6b6);--on:light-dark(#fff,#06251b);--bad:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
@@ -22,18 +23,23 @@ button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,a:focus-visible,.file:focus-within{outline:3px solid var(--pri);outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .file{position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.big{min-height:64px;font-size:19px}
 #shot img{width:100%;max-height:320px;object-fit:cover;border-radius:8px;display:block;margin-bottom:10px}
 form{display:grid;grid-template-columns:1fr auto;gap:10px}form button{width:auto}
 input[type=text]{font:inherit;min-height:52px;width:100%;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px}
 label.t{font-weight:600;font-size:15px;display:block;margin:6px 0}
-#status:not(:empty){border-left:3px solid var(--ink);padding:2px 0 2px 14px;margin:18px 0}#status.err{border-color:var(--bad)}
+#status:not(:empty),#status2:not(:empty){border-left:3px solid var(--ink);padding:2px 0 2px 14px;margin:18px 0}#status.err,#status2.err{border-color:var(--bad)}
 .item{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;justify-content:start;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;margin:0;font-weight:600}
 .item .pic{width:76px;height:76px;border-radius:6px;background:var(--soft);object-fit:cover;display:block}
 .item small{display:block;font-weight:400;font-size:14px;color:var(--mute);line-height:1.4}
+.item.alt{grid-template-columns:1fr;min-height:56px}
 .top3{background:var(--soft);border-radius:10px;padding:2px 14px;margin-bottom:18px}.top3 .item:last-child{border:0}
 #fiche{border-top:1px solid var(--ink);margin-top:28px;padding-top:20px;scroll-margin-top:8px}
 #fiche img{width:100%;max-height:420px;object-fit:contain;background:var(--soft);border-radius:8px;margin:14px 0 4px}
 #fiche .cred{font-size:13px;color:var(--mute)}a{color:var(--pri);overflow-wrap:anywhere}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:6px}summary{font-weight:600;font-size:19px;cursor:pointer;padding:10px 0;min-height:44px}
+#ts{margin:8px 0}#ts:empty{display:none}
+.warn{border-left:3px solid var(--bad);padding:2px 0 2px 14px}
 .foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:36px;padding-top:14px}
 [hidden]{display:none!important}
 </style>
@@ -41,22 +47,24 @@ label.t{font-weight:600;font-size:15px;display:block;margin:6px 0}
 <body>
 <main>
 <h1>Monuments autour de moi</h1>
-<p class="mute">Prenez un monument en photo, dites où vous êtes, puis choisissez le bon lieu parmi ceux de Wikipédia.</p>
+<p class="mute">Prenez un monument en photo : l'app le reconnaît et affiche sa fiche Wikipédia.</p>
 
-<h2>1. Votre photo</h2>
 <div id="shot"></div>
-<div class="two">
-  <label class="btn file">Photographier<input type="file" id="cam" accept="image/*" capture="environment"></label>
-  <label class="btn file">Galerie<input type="file" id="gal" accept="image/*"></label>
-</div>
-<p class="mute">Facultatif : sans photo, vous verrez simplement les lieux proches.</p>
+<label class="btn file main big">Prendre une photo<input type="file" id="cam" accept="image/*" capture="environment"></label>
+<label class="btn file">Galerie<input type="file" id="gal" accept="image/*"></label>
+<div id="ts"></div>
+<div id="status" role="status" aria-live="polite"></div>
+<section id="ai" hidden></section>
+<article id="fiche" hidden></article>
 
-<h2>2. Votre position</h2>
+<details id="near">
+<summary>Chercher autour de vous (facultatif)</summary>
+<p class="mute">Sans analyse de la photo : votre position ou un lieu donne la liste des endroits proches sur Wikipédia.</p>
 <button class="main" id="gps">Utiliser ma position</button>
 <label class="t" for="where">Ou un lieu, une rue, un quartier</label>
 <form id="f"><input type="text" id="where" placeholder="Ex. : place des Vosges" enterkeyhint="search" autocomplete="off"><button>Chercher</button></form>
 
-<div id="status" role="status" aria-live="polite"></div>
+<div id="status2" role="status" aria-live="polite"></div>
 
 <section id="results" hidden>
   <h2 id="rTitle"></h2>
@@ -67,12 +75,11 @@ label.t{font-weight:600;font-size:15px;display:block;margin:6px 0}
   <div id="best"></div>
   <div id="list"></div>
 </section>
-
-<article id="fiche" hidden></article>
+</details>
 
 <section id="hist" hidden><h2>Mes découvertes</h2><div id="hList"></div><button id="clear">Effacer l'historique</button></section>
 
-<p class="foot">La photo reste sur votre appareil. Votre position est envoyée à Wikipédia pour trouver les lieux proches. Textes : <a href="https://fr.wikipedia.org">Wikipédia</a>, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>. Ce site n'est pas affilié à Wikipédia.</p>
+<p class="foot">Votre photo est réduite, débarrassée de ses données de position, puis envoyée à Cloudflare pour être analysée par une IA. Elle n'est pas conservée. Les informations affichées viennent de Wikipédia, pas de l'IA. Si vous utilisez la recherche autour de vous, votre position est envoyée à Wikipédia. Textes : <a href="https://fr.wikipedia.org">Wikipédia</a>, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>. Ce site n'est pas affilié à Wikipédia.</p>
 </main>
 
 <script type="module">
@@ -85,15 +92,17 @@ let photo = null, photoUrl = '', places = [], busy = false, run = 0;
 // --- Petits outils ---
 // Tout texte venant de Wikipédia passe par textContent : jamais de HTML externe.
 function el(tag, props = {}, ...kids) { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null && k !== '')); return n; }
-function say(text, err) { $('status').textContent = text || ''; $('status').className = err ? 'err' : ''; }
+function say(text, err, box = 'status') { $(box).textContent = text || ''; $(box).className = err ? 'err' : ''; }
+const sayNear = (text, err) => say(text, err, 'status2');
 const dist = m => m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
 function metres(a, b) {
   const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) * r / 2), y = (b.lat - a.lat) * r;
   return Math.hypot(x, y) * 6371000;
 }
-async function wiki(params) {
+const EN = 'https://en.wikipedia.org/w/api.php';
+async function wiki(params, api = API) {
   const q = new URLSearchParams({action: 'query', format: 'json', formatversion: '2', origin: '*', ...params});
-  const r = await fetch(API + '?' + q, {signal: AbortSignal.timeout(15000)});
+  const r = await fetch(api + '?' + q, {signal: AbortSignal.timeout(15000)});
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const d = await r.json();
   if (d.error) throw new Error(d.error.info);
@@ -102,7 +111,14 @@ async function wiki(params) {
 function lock(on) { busy = on; for (const b of [$('gps'), $('cmp'), $('f').querySelector('button')]) b.disabled = on; }
 const netMsg = () => navigator.onLine ? 'Wikipédia ne répond pas. Réessayez dans un instant.' : 'Pas de réseau. Vérifiez votre connexion.';
 
-// --- 1. Photo ---
+// --- 1. Photo, analysée par une IA (Cloudflare Workers AI) ---
+// En local (tests), on parle au Worker local et on utilise la clé de test Turnstile.
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const WORKER = LOCAL ? 'http://localhost:8787/identify' : 'https://monuments-photo.monuments-project.workers.dev/identify';
+const SITEKEY = LOCAL ? '1x00000000000000000000AA' : '0x4AAAAAAG0qZ9s9p-d8_upa';
+const SURE = 0.6; // en dessous, on dit clairement que l'IA n'est pas sûre
+let shots = 0;
+
 function pick(e) {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -111,12 +127,138 @@ function pick(e) {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photo = f; photoUrl = url; img.alt = 'Votre photo';
     $('shot').replaceChildren(img); $('best').replaceChildren();
-    $('cmpBox').hidden = !places.some(p => p.thumb); say('');
+    $('cmpBox').hidden = !places.some(p => p.thumb); sayNear('');
+    identify(f);
   };
   img.onerror = () => { URL.revokeObjectURL(url); say('Cette photo ne peut pas être ouverte. Essayez un fichier JPEG ou PNG.', true); };
   img.src = url;
 }
 $('cam').onchange = $('gal').onchange = pick;
+
+// Réduit à 1024 px et ré-encode en JPEG : le nouveau fichier ne contient plus
+// aucune donnée cachée (position GPS, appareil, date).
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const i = new Image(); i.src = url; await i.decode();
+    const k = Math.min(1, 1024 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height);
+    return await new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('jpeg')), 'image/jpeg', 0.85));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// Vérification anti-robot Turnstile, invisible la plupart du temps.
+let tsId = null, tsWait = null;
+function robotToken() {
+  return new Promise((ok, ko) => {
+    const t0 = Date.now();
+    (function go() {
+      if (!window.turnstile) return Date.now() - t0 > 10000 ? ko(new Error('turnstile')) : setTimeout(go, 200);
+      tsWait = {ok, ko};
+      if (tsId === null) tsId = turnstile.render('#ts', {sitekey: SITEKEY, execution: 'execute', appearance: 'interaction-only', language: 'fr',
+        callback: t => { tsWait?.ok(t); tsWait = null; }, 'error-callback': () => { tsWait?.ko(new Error('turnstile')); tsWait = null; }});
+      else turnstile.reset(tsId);
+      turnstile.execute(tsId);
+    })();
+  });
+}
+
+async function identify(file) {
+  const me = ++shots;
+  $('ai').hidden = true; $('fiche').hidden = true;
+  say('Analyse de la photo…');
+  let d;
+  try {
+    const [jpeg, token] = await Promise.all([shrink(file), robotToken()]);
+    const r = await fetch(WORKER, {method: 'POST', body: jpeg, headers: {'Content-Type': 'image/jpeg', 'X-Turnstile-Token': token}, signal: AbortSignal.timeout(45000)});
+    d = await r.json().catch(() => ({status: 'error'}));
+  } catch (e) { d = {status: 'error', error: e.message}; }
+  if (me !== shots) return;
+  if (d.status === 'quota') return fallback(d.scope === 'visitor'
+    ? 'Vous avez atteint la limite d\'analyses pour aujourd\'hui.'
+    : 'Le nombre d\'analyses gratuites du jour est atteint pour tout le monde.');
+  if (d.status === 'error') return fallback(d.error === 'robot' || d.error === 'turnstile'
+    ? 'La vérification anti-robot a échoué. Réessayez, ou cherchez autour de vous.'
+    : navigator.onLine ? 'L\'analyse de la photo n\'a pas fonctionné.' : 'Pas de réseau. Vérifiez votre connexion.');
+  if (d.status === 'none') {
+    say('');
+    $('ai').replaceChildren(el('p', {className: 'warn', textContent: 'Aucun monument reconnu sur cette photo. Essayez de cadrer le bâtiment en entier, ou cherchez autour de vous.'}), nearButton());
+    $('ai').hidden = false; return;
+  }
+  say('Recherche sur Wikipédia…');
+  await show(d.result, me);
+}
+
+// Message clair, puis retour au mode « autour de vous ».
+function fallback(msg) {
+  say(msg + ' Vous pouvez chercher parmi les lieux autour de vous, ci-dessous.', true);
+  $('near').open = true;
+}
+function nearButton() {
+  const b = el('button', {type: 'button', textContent: 'Chercher parmi les lieux autour de moi'});
+  b.onclick = () => { $('near').open = true; $('near').scrollIntoView({block: 'start'}); };
+  return b;
+}
+
+// Le nom donné par l'IA sert seulement à trouver l'article : les faits viennent de Wikipédia.
+const norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const SMALL = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'the', 'of', 'et', 'a', 'en']);
+function close(a, b) {
+  const w = norm(a).split(' ').filter(x => x.length > 1 && !SMALL.has(x)), t = new Set(norm(b).split(' '));
+  return w.length > 0 && w.filter(x => t.has(x)).length / w.length >= 0.67;
+}
+const PROPS = {prop: 'pageimages|description|info', piprop: 'thumbnail|name', pithumbsize: 330};
+const isDisambig = p => /homonymie|disambiguation/i.test(p.description || '') || p.pageprops?.disambiguation !== undefined;
+async function article(name, city) {
+  // 1. Le titre exact (ou une redirection) sur Wikipédia en français.
+  const exact = (await wiki({titles: name, redirects: 1, ppprop: 'disambiguation', ...PROPS, prop: PROPS.prop + '|pageprops'})).find(p => !p.missing && !p.invalid);
+  if (exact && !isDisambig(exact)) return exact;
+  // 2. L'IA répond parfois en anglais : article anglais, puis son équivalent français.
+  const en = (await wiki({titles: name, redirects: 1, prop: 'langlinks|pageprops', lllang: 'fr', ppprop: 'disambiguation'}, EN)).find(p => !p.missing && !p.invalid);
+  const fr = en && !isDisambig(en) && en.langlinks?.[0]?.title;
+  if (fr) { const a = (await wiki({titles: fr, ...PROPS})).find(p => !p.missing); if (a) return a; }
+  // 3. Recherche plein texte, en gardant seulement un titre proche du nom donné.
+  for (const q of [name + ' ' + (city || ''), name]) {
+    const hits = (await wiki({generator: 'search', gsrsearch: q.trim(), gsrlimit: 5, ...PROPS})).sort((a, b) => a.index - b.index);
+    const hit = hits.find(p => close(name, p.title));
+    if (hit) return hit;
+  }
+  return null;
+}
+const asPlace = a => ({id: a.pageid, title: a.title, desc: a.description || '', file: a.pageimage || '', thumb: a.thumbnail?.source || '', d: null});
+
+async function show(res, me) {
+  let a = null;
+  try { a = await article(res.monument, res.city); }
+  catch { if (me === shots) say(netMsg(), true); return; }
+  if (me !== shots) return;
+  say('');
+  const where = [res.city, res.country].filter(Boolean).join(', ');
+  const sure = res.confidence >= SURE;
+  const kids = [];
+  if (!sure) kids.push(el('p', {className: 'warn', textContent: `L'IA n'est pas sûre d'elle (confiance ${Math.round(res.confidence * 100)} %). Vérifiez que c'est bien le bon lieu.`}));
+  if (!a) kids.push(el('p', {className: 'warn', textContent: `L'IA pense à « ${res.monument} »${where ? ' (' + where + ')' : ''}, mais aucun article Wikipédia correspondant n'a été trouvé.`}));
+  else kids.push(el('p', {className: 'mute', textContent: `Reconnu par l'IA : ${res.monument}${where ? ', ' + where : ''}${sure ? ' (confiance ' + Math.round(res.confidence * 100) + ' %)' : ''}.`}));
+  const no = el('button', {type: 'button', textContent: 'Ce n\'est pas ça'});
+  const others = el('div');
+  no.onclick = () => {
+    no.hidden = true;
+    const alts = res.alternatives.map(x => {
+      const b = el('button', {className: 'item alt', type: 'button'}, el('span', {}, x.monument, el('small', {textContent: x.city || ''})));
+      b.onclick = async () => {
+        $('fiche').hidden = false; $('fiche').replaceChildren(el('p', {className: 'mute', textContent: 'Recherche sur Wikipédia…'}));
+        try { const f = await article(x.monument, x.city); f ? open(asPlace(f)) : $('fiche').replaceChildren(el('p', {className: 'warn', textContent: `Aucun article Wikipédia trouvé pour « ${x.monument} ».`})); }
+        catch { $('fiche').replaceChildren(el('p', {textContent: netMsg()})); }
+      };
+      return b;
+    });
+    others.replaceChildren(...(alts.length ? [el('p', {className: 'mute', textContent: 'Autres possibilités selon l\'IA :'}), el('div', {className: 'top3'}, ...alts)] : []), nearButton());
+  };
+  kids.push(no, others);
+  $('ai').replaceChildren(...kids); $('ai').hidden = false;
+  if (a) open(asPlace(a), true); else { $('fiche').hidden = true; no.onclick(); }
+}
 
 // --- 2. Lieux proches (Wikipédia) ---
 // Évènements, stations, lignes… : ils ont une position mais ne sont pas des monuments.
@@ -147,30 +289,30 @@ async function search(getPos, label) {
   try {
     const pos = await getPos();
     if (!pos) return;
-    say('Recherche des lieux proches…');
+    sayNear('Recherche des lieux proches…');
     places = await near(pos);
     if (me !== run) return;
-    if (!places.length) { say('Aucun lieu trouvé à proximité. Essayez un autre endroit.', true); return; }
-    say(''); showList(pos.label || label);
-  } catch { say(netMsg(), true); }
+    if (!places.length) { sayNear('Aucun lieu trouvé à proximité. Essayez un autre endroit.', true); return; }
+    sayNear(''); showList(pos.label || label);
+  } catch { sayNear(netMsg(), true); }
   finally { lock(false); }
 }
 $('gps').onclick = () => search(() => new Promise(ok => {
-  if (!navigator.geolocation) { say('Votre navigateur ne donne pas la position. Écrivez un lieu ci-dessus.', true); return ok(null); }
-  say('Recherche de votre position…');
+  if (!navigator.geolocation) { sayNear('Votre navigateur ne donne pas la position. Écrivez un lieu ci-dessus.', true); return ok(null); }
+  sayNear('Recherche de votre position…');
   navigator.geolocation.getCurrentPosition(
     p => ok({lat: p.coords.latitude, lon: p.coords.longitude}),
-    e => { say(e.code === 1 ? 'Position refusée. Écrivez un lieu ci-dessus, ou autorisez la position dans les réglages du navigateur.' : 'Position introuvable. Écrivez un lieu ci-dessus.', true); ok(null); },
+    e => { sayNear(e.code === 1 ? 'Position refusée. Écrivez un lieu ci-dessus, ou autorisez la position dans les réglages du navigateur.' : 'Position introuvable. Écrivez un lieu ci-dessus.', true); ok(null); },
     {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
 }), 'Près de vous');
 $('f').onsubmit = e => {
   e.preventDefault(); const q = $('where').value.trim(); if (!q) return;
   $('where').blur();
   search(async () => {
-    say('Recherche du lieu…');
+    sayNear('Recherche du lieu…');
     const hit = (await wiki({generator: 'search', gsrsearch: q, gsrlimit: 10, prop: 'coordinates', colimit: 50}))
       .sort((a, b) => a.index - b.index).find(p => p.coordinates?.[0]);
-    if (!hit) { say('Lieu introuvable. Essayez un nom plus précis, avec la ville.', true); return null; }
+    if (!hit) { sayNear('Lieu introuvable. Essayez un nom plus précis, avec la ville.', true); return null; }
     return {lat: hit.coordinates[0].lat, lon: hit.coordinates[0].lon, label: 'Autour de : ' + hit.title};
   });
 };
@@ -228,7 +370,7 @@ function loadModel() {
       if (x.status !== 'progress' || !x.total) return;
       files[x.file] = [x.loaded, x.total];
       const v = Object.values(files), a = v.reduce((s, f) => s + f[0], 0), b = v.reduce((s, f) => s + f[1], 0);
-      say(`Téléchargement du modèle : ${Math.round(100 * a / b)} %`);
+      sayNear(`Téléchargement du modèle : ${Math.round(100 * a / b)} %`);
     }});
     return {T, ext};
   })().catch(e => { model = null; throw e; });
@@ -256,12 +398,12 @@ $('cmp').onclick = async () => {
   lock(true); $('best').replaceChildren();
   const cand = places.filter(p => p.thumb).slice(0, 30), mine = photo;
   try {
-    say('Préparation du modèle…');
+    sayNear('Préparation du modèle…');
     const m = await loadModel(); $('cmpHint').hidden = true;
-    say('Analyse de votre photo…');
+    sayNear('Analyse de votre photo…');
     const me = await vector(m, mine), ranked = [];
     for (const [i, p] of cand.entries()) {
-      say(`Comparaison ${i + 1} / ${cand.length}…`);
+      sayNear(`Comparaison ${i + 1} / ${cand.length}…`);
       try {
         if (!seen.has(p.thumb)) {
           seen.set(p.thumb, await vector(m, await getImage(p.thumb)));
@@ -269,26 +411,26 @@ $('cmp').onclick = async () => {
         ranked.push([seen.get(p.thumb).reduce((s, x, j) => s + x * me[j], 0), p]);
       } catch { /* image illisible : on passe à la suivante */ }
     }
-    if (mine !== photo) { say('La photo a changé. Relancez la comparaison.'); return; }
-    if (!ranked.length) { say('Les images de Wikipédia n\'ont pas pu être chargées. Choisissez dans la liste.', true); return; }
+    if (mine !== photo) { sayNear('La photo a changé. Relancez la comparaison.'); return; }
+    if (!ranked.length) { sayNear('Les images de Wikipédia n\'ont pas pu être chargées. Choisissez dans la liste.', true); return; }
     ranked.sort((a, b) => b[0] - a[0]);
     const top = ranked.slice(0, 3);
     $('best').replaceChildren(
       el('p', {className: 'mute', textContent: 'Les plus ressemblants. À vous de confirmer : l\'ordinateur peut se tromper.'}),
       el('div', {className: 'top3'}, ...top.map(([s, p]) => item(p, 'Ressemblance ' + Math.max(0, Math.round(s * 100)) + '/100'))));
-    say(''); $('best').scrollIntoView({block: 'start'});
+    sayNear(''); $('best').scrollIntoView({block: 'start'});
   } catch (e) {
     console.error(e);
-    say(navigator.onLine ? 'La comparaison n\'a pas pu démarrer sur cet appareil. Choisissez dans la liste.' : netMsg(), true);
+    sayNear(navigator.onLine ? 'La comparaison n\'a pas pu démarrer sur cet appareil. Choisissez dans la liste.' : netMsg(), true);
   } finally { lock(false); }
 };
 
 // --- 4. Fiche ---
 let opened = 0;
-async function open(p) {
+async function open(p, fromAi) {
   const me = ++opened, box = $('fiche');
   box.hidden = false; box.replaceChildren(el('h3', {textContent: p.title}), el('p', {className: 'mute', textContent: 'Chargement…'}));
-  box.scrollIntoView({block: 'start'});
+  (fromAi ? $('ai') : box).scrollIntoView({block: 'start'});
   try {
     const [pages, files] = await Promise.all([
       wiki({pageids: p.id, prop: 'extracts|info', exintro: 1, explaintext: 1, inprop: 'url'}),

@@ -1,0 +1,28 @@
+# Cloudflare Worker for the photo analysis. Free plan only.
+name = "monuments-photo"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Quota"]
+
+# Nothing is logged: the photo only exists in memory during the request.
+[observability]
+enabled = false
+
+[vars]
+ALLOWED_ORIGINS = "https://lvr75k.github.io"
+MODEL = "@cf/meta/llama-3.2-11b-vision-instruct"
+PER_VISITOR_DAILY = "10"
+GLOBAL_DAILY = "250"
+# Secrets, set with `npx wrangler secret put`, never in this file:
+#   TURNSTILE_SECRET, VISITOR_SALT
