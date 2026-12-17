@@ -149,15 +149,28 @@ async function shrink(file) {
 }
 
 // Vérification anti-robot Turnstile, invisible la plupart du temps.
-let tsId = null, tsWait = null;
+let tsId = null, tsWait = null; // tsWait : la demande en cours, seule à recevoir la réponse
+const ROBOT_WAIT = 60000; // au-delà, on abandonne au lieu d'attendre sans fin
 function robotToken() {
   return new Promise((ok, ko) => {
-    const t0 = Date.now();
+    let over = false;
+    const me = {done(t, e) {
+      if (over) return;
+      over = true; clearTimeout(timer);
+      if (tsWait === me) { tsWait = null; $('ts').hidden = true; }
+      t ? ok(t) : ko(e || new Error('turnstile'));
+    }};
+    tsWait?.done(null); tsWait = me;
+    const timer = setTimeout(() => me.done(null), ROBOT_WAIT), t0 = Date.now();
     (function go() {
-      if (!window.turnstile) return Date.now() - t0 > 10000 ? ko(new Error('turnstile')) : setTimeout(go, 200);
-      tsWait = {ok, ko};
+      if (over) return;
+      if (!window.turnstile) return Date.now() - t0 > 10000 ? me.done(null) : setTimeout(go, 200);
       if (tsId === null) tsId = turnstile.render('#ts', {sitekey: SITEKEY, execution: 'execute', appearance: 'interaction-only', language: 'fr',
-        callback: t => { tsWait?.ok(t); tsWait = null; }, 'error-callback': () => { tsWait?.ko(new Error('turnstile')); tsWait = null; }});
+        callback: t => tsWait?.done(t),
+        'error-callback': () => tsWait?.done(null),
+        'timeout-callback': () => tsWait?.done(null),
+        // Cloudflare demande parfois de cocher une case : on le dit clairement.
+        'before-interactive-callback': () => { $('ts').hidden = false; say('Cochez la case ci-dessus pour lancer l\'analyse.'); }});
       else turnstile.reset(tsId);
       turnstile.execute(tsId);
     })();
@@ -179,7 +192,7 @@ async function identify(file) {
     ? 'Vous avez atteint la limite d\'analyses pour aujourd\'hui.'
     : 'Le nombre d\'analyses gratuites du jour est atteint pour tout le monde.');
   if (d.status === 'error') return fallback(d.error === 'robot' || d.error === 'turnstile'
-    ? 'La vérification anti-robot a échoué. Réessayez, ou cherchez autour de vous.'
+    ? 'La vérification anti-robot n\'a pas abouti. Reprenez la photo pour réessayer.'
     : navigator.onLine ? 'L\'analyse de la photo n\'a pas fonctionné.' : 'Pas de réseau. Vérifiez votre connexion.');
   if (d.status === 'none') {
     say('');
