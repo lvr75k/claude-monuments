@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quel est ce monument ?</title>
+<title>Quel est ce monument ? (less tokens)</title>
 <meta name="claude:search" content="Guide de visite de poche : on prend en photo un monument, une statue, un lieu ou une œuvre d'art connue, et Claude l'identifie puis l'explique avec date, auteur, anecdotes et sources vérifiées sur le web, puis on peut poser des questions et retrouver ses découvertes. Page mobile en français à gros boutons, lisible en plein soleil, en mode clair et sombre. Proche d'un audioguide ou d'une appli de reconnaissance de lieux.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,6 +71,8 @@ ul,ol{padding-left:20px;margin:0}li{margin:0 0 10px}
 .a p:last-child{margin:0}
 .a .src{margin-top:8px}
 .ask{display:grid;gap:10px;margin-top:18px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400}
+.chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--pri)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips button{width:auto;min-height:44px;font-size:15px;font-weight:400;padding:8px 12px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px}
 .hist{margin-top:40px}
@@ -89,7 +91,7 @@ ul,ol{padding-left:20px;margin:0}li{margin:0 0 10px}
 </head>
 <body>
 <main>
-<h1>Quel est ce monument&nbsp;?</h1>
+<h1>Quel est ce monument&nbsp;? (less tokens)</h1>
 <p class="lead">Photographiez un monument, une statue, un lieu ou une œuvre d'art connue. Claude l'identifie et vous l'explique.</p>
 
 <section class="hero" aria-label="Photo">
@@ -121,6 +123,7 @@ ul,ol{padding-left:20px;margin:0}li{margin:0 0 10px}
   <div class="ask">
     <label for="q" class="vh">Votre question</label>
     <input type="text" id="q" placeholder="Ex. : Peut-on visiter l'intérieur ?" enterkeyhint="send" autocomplete="off">
+    <label class="chk" id="webBox" for="qWeb" hidden><input type="checkbox" id="qWeb"> Vérifier sur le web (utilise plus de tokens)</label>
     <button class="b3" id="askBtn">Demander</button>
     <button class="b4" id="askStop" hidden>Arrêter</button>
   </div>
@@ -135,7 +138,7 @@ ul,ol{padding-left:20px;margin:0}li{margin:0 0 10px}
   <div id="histList"></div>
 </section>
 
-<p class="foot">Chaque analyse ou question utilise votre forfait Claude, uniquement quand vous appuyez sur un bouton. La photo est réduite avant l'envoi et n'est pas conservée.</p>
+<p class="foot">Version économe : 2 recherches web au maximum par photo, aucune pour les questions sauf si vous cochez la case. Chaque analyse ou question utilise votre forfait Claude, uniquement quand vous appuyez sur un bouton. La photo est réduite avant l'envoi et n'est pas conservée.</p>
 </main>
 
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#city,#q').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
@@ -170,7 +173,7 @@ const refresh = () => {
 })();
 
 // --- Historique : votre espace privé sur claude.ai, sinon ce navigateur ---
-const LS = 'monuments.hist.v1';
+const LS = 'monuments-less.hist.v1';
 const local = {
   kind: 'local',
   async list() { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch { return []; } },
@@ -270,15 +273,15 @@ $('gal').addEventListener('change', onPick);
 $('newPhoto').addEventListener('click', () => window.scrollTo({top: 0, behavior: smooth()}));
 
 // --- Prompt d'identification ---
-const prompt = (city, hint) => `Tu es un guide culturel expert. La photo jointe a été prise par un visiteur.
+const prompt = (city, hint, web) => `Tu es un guide culturel expert. La photo jointe a été prise par un visiteur.
 ${city ? `Le visiteur indique se trouver à : « ${city} ».` : 'Le visiteur n\'a pas indiqué où il se trouve.'}
 ${hint ? `Le visiteur pense qu'il s'agit de : « ${hint} ». Vérifie si c'est cohérent avec la photo.` : ''}
 
 Tâche :
 1. Regarde la photo. Si elle est trop floue, sombre ou cadrée pour juger, statut "floue". Sont acceptés : les monuments, statues, bâtiments et lieux notables (type "monument"), et les œuvres d'art connues comme les tableaux, sculptures de musée ou installations (type "oeuvre"). Une statue ou sculpture dans l'espace public est de type "monument". S'il n'y a rien de tout cela, statut "aucun". Le street art (fresque, pochoir, tag, collage) n'est pas encore pris en charge : statut "aucun", en le disant dans "message".
-2. Sinon, identifie le sujet. Si un cartel ou une signature est lisible, sers-t'en. Utilise la recherche web pour vérifier le nom, la date, l'auteur et chaque anecdote.
+2. Sinon, identifie le sujet. Si un cartel ou une signature est lisible, sers-t'en. ${web ? 'Budget strict : 2 recherches web au maximum, jamais une de plus. La première confirme le nom, la date et l\'auteur ; la seconde, seulement si elle est utile, vérifie les anecdotes. Choisis de préférence des anecdotes déjà confirmées par ces résultats. Si le statut est "floue" ou "aucun", ne fais aucune recherche.' : 'La recherche web n\'est pas disponible.'}
 3. N'invente rien. N'attribue une œuvre à un artiste que si tu reconnais cette œuvre précise, ou si le cartel, la signature ou une source le confirme : un style ressemblant ne suffit pas. Si tu ne reconnais pas l'œuvre, baisse la confiance, mets "Inconnu" comme auteur et décris ce qu'on voit. Si la photo montre une copie, une affiche ou un écran, identifie l'original et précise-le dans l'explication. Si tu hésites entre plusieurs possibilités (confiance < 60), statut "doute" et propose 2 ou 3 possibilités dans "alternatives", en remplissant quand même les champs pour le plus probable.
-4. Liste dans "non_verifie" chaque affirmation que tu n'as pas pu confirmer par une source web.
+4. Liste dans "non_verifie" chaque affirmation que tu n'as pas pu confirmer par une source web, sans faire de recherche supplémentaire pour la raccourcir.
 
 Réponds UNIQUEMENT avec un objet JSON, en français, de cette forme :
 {"statut":"ok|doute|floue|aucun","type":"monument|oeuvre","confiance":0-100,"nom":"nom du lieu ou titre de l'œuvre","musee":"œuvre seulement : musée ou lieu où l'original est conservé, sinon vide","technique":"œuvre seulement : ex. huile sur toile, sinon vide","ville":"","pays":"","date":"ex. 1163-1345","auteur":"architecte ou artiste, ou \\"Inconnu\\"","explication":"environ 150 mots, clairs et vivants","anecdotes":["2 ou 3 anecdotes courtes et vérifiées"],"alternatives":[{"nom":"","ville":"ville, ou artiste pour une œuvre","raison":"pourquoi c'est possible"}],"non_verifie":["affirmation non confirmée"],"sources":[{"titre":"","url":"https://..."}],"message":"si floue ou aucun : une phrase pour le visiteur"}`;
@@ -322,11 +325,11 @@ async function analyse(hint) {
   $('res').hidden = true; $('qa').hidden = true;
   $('stop').hidden = false;
   const web = !!caps?.webSearch;
-  status('<span class="spin"></span>Analyse et vérification sur le web… <p>Cela prend souvent 20 à 60 secondes.</p>');
+  status('<span class="spin"></span>Analyse et vérification sur le web… <p>Cela prend souvent 15 à 40 secondes.</p>');
   ctl = new AbortController();
   const city = $('city').value.trim().slice(0, 80);
   try {
-    const r = await sample(prompt(city, hint), {images: blob, webSearch: web, signal: ctl.signal});
+    const r = await sample(prompt(city, hint, web), {images: blob, webSearch: web, signal: ctl.signal});
     const d = parse(r.text);
     const st = String(d.statut || '').toLowerCase();
     if (st === 'floue') { status(`<b>Photo trop floue ou trop sombre</b><p>${esc(d.message || 'Reprenez la photo en vous rapprochant, bien en face, sans contre-jour.')}</p>`, true); return; }
@@ -402,6 +405,7 @@ function render(e, fromHist) {
   $('qaTitle').textContent = art ? 'Une question sur cette œuvre\u00a0?' : 'Une question sur ce lieu\u00a0?';
   $('q').placeholder = art ? 'Ex. : Que représente-t-elle ?' : 'Ex. : Peut-on visiter l\'intérieur ?';
   renderChips(art);
+  $('webBox').hidden = !caps?.webSearch; $('qWeb').checked = false;
   renderQA();
   status('', false, 'qaStatus');
   $('qa').hidden = false;
@@ -424,9 +428,9 @@ async function ask() {
   $('q').blur();
   busy = true; refresh();
   $('askStop').hidden = false;
-  const web = !!caps?.webSearch;
+  const web = !!caps?.webSearch && $('qWeb').checked;
   const fiche = JSON.stringify({type: cur.type, nom: cur.nom, musee: cur.musee, technique: cur.technique, ville: cur.ville, pays: cur.pays, date: cur.date, auteur: cur.auteur, explication: cur.explication, anecdotes: cur.anecdotes});
-  const rules = `Tu es un guide culturel. Le visiteur se trouve devant ce lieu ou cette œuvre, identifié plus tôt (fiche ci-dessous). Réponds en français à ses questions sur ce sujet : 120 mots maximum, texte simple sans Markdown ni titres. ${web ? 'Vérifie les faits par recherche web quand c\'est utile. ' : ''}Si tu n'es pas sûr d'un fait, dis-le clairement ; n'invente rien. Si la question n'a pas de rapport avec le sujet, réponds en une phrase.\n\nFiche : ${fiche}`;
+  const rules = `Tu es un guide culturel. Le visiteur se trouve devant ce lieu ou cette œuvre, identifié plus tôt (fiche ci-dessous). Réponds en français à ses questions sur ce sujet : 120 mots maximum, texte simple sans Markdown ni titres. ${web ? 'Vérifie les faits avec une seule recherche web. ' : ''}Si tu n'es pas sûr d'un fait, dis-le clairement ; n'invente rien. Si la question n'a pas de rapport avec le sujet, réponds en une phrase.\n\nFiche : ${fiche}`;
   const turns = [{role: 'user', content: rules}];
   for (const x of arr(cur.qa).slice(-4)) turns.push({role: 'user', content: x.q}, {role: 'assistant', content: x.a});
   turns.push({role: 'user', content: q});
@@ -440,7 +444,7 @@ async function ask() {
       onText: ({text}) => { live.querySelector('.a').innerHTML = paras(text); }});
     const x = {q, a: r.text.slice(0, 4000), sources: mergeSources(arr(r.sources)), at: Date.now()};
     cur.qa = [...arr(cur.qa), x].slice(-30);
-    $('q').value = '';
+    $('q').value = ''; $('qWeb').checked = false;
     renderQA();
     if (!(await save(cur))) status('<b>Réponse non enregistrée</b><p>Elle reste affichée, mais n\'a pas pu être ajoutée à l\'historique.</p>', true, 'qaStatus');
     renderHist();
