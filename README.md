@@ -4,14 +4,12 @@ Prenez un monument ou une œuvre d'art connue en photo : l'app l'identifie et vo
 
 ## Lancer l'app
 
-### [▶ Version originale](https://claude.ai/artifact/3WY1TZMgBKkwXucaa1GaVU)
-Explications rédigées par Claude, vérifiées sur le web. Compte Claude nécessaire.
+| | Ouvrir | Ajouter à l'iPhone |
+|---|---|---|
+| **Originale** | [▶ Ouvrir](https://claude.ai/artifact/3WY1TZMgBKkwXucaa1GaVU) | [📱 Installer](https://lvr75k.github.io/claude-monuments/originale/) |
+| **Less tokens** (2 recherches web au maximum par photo) | [▶ Ouvrir](https://claude.ai/artifact/WfNzWCJDZ7CnS4mUxtZVX4) | [📱 Installer](https://lvr75k.github.io/claude-monuments/less-tokens/) |
 
-### [▶ Version less tokens](https://claude.ai/artifact/WfNzWCJDZ7CnS4mUxtZVX4)
-La même, avec 2 recherches web au maximum par photo. Compte Claude nécessaire.
-
-### [▶ Version gratuite](https://lvr75k.github.io/claude-monuments/)
-Sans compte : lieux proches et résumés de Wikipédia, photo comparée dans le navigateur.
+Un compte Claude est nécessaire. Les pages « Installer » sont dans le dossier `docs/` et servies par GitHub Pages.
 
 ## Code
 
