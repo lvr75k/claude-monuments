@@ -1,11 +1,8 @@
 # Code
 
-Chaque version tient dans un seul fichier `index.html`.
+Deux variantes qui utilisent Claude, en plus de l'app publique du dossier [`app/`](../app). Elles ne fonctionnent que sur claude.ai.
 
-| Version | Code | Fonctionnement |
-|---|---|---|
-| Originale | [`originale/index.html`](originale/index.html) | page hébergée sur claude.ai, analyse par Claude |
-| Less tokens | [`less-tokens/index.html`](less-tokens/index.html) | la même, avec moins de recherches web |
-| Gratuite | [`gratuite/index.html`](gratuite/index.html) | Wikipédia et comparaison d'images dans le navigateur |
-
-Modifier le code ici ne met pas à jour les apps sur claude.ai : il faut aussi republier la page.
+| Variante | Code |
+|---|---|
+| Originale | [`originale/index.html`](originale/index.html) |
+| Less tokens : moins de recherches web | [`less-tokens/index.html`](less-tokens/index.html) |

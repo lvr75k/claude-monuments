@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monuments autour de moi</title>
 <meta name="description" content="Prenez un monument en photo et retrouvez-le parmi les lieux proches décrits sur Wikipédia. Gratuit, sans compte.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Monuments">
+<link rel="apple-touch-icon" sizes="180x180" href="icone.png">
+<link rel="icon" type="image/png" href="icone.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111,#f1f1ef);--mute:light-dark(#5b5b5f,#a4a5ab);--line:light-dark(#dcdcde,#2e2f34);--soft:light-dark(#f5f5f4,#1a1b1e);--pri:light-dark(#0b6b4f,#7fd6b6);--on:light-dark(#fff,#06251b);--bad:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
@@ -170,8 +174,38 @@ $('f').onsubmit = e => {
     return {lat: hit.coordinates[0].lat, lon: hit.coordinates[0].lon, label: 'Autour de : ' + hit.title};
   });
 };
+// Wikipédia refuse trop d'images à la fois : 2 en même temps, seulement celles
+// qui approchent de l'écran, et on réessaie plus tard en cas de refus.
+const queue = []; let loading = 0;
+function pump() {
+  while (loading < 2 && queue.length) {
+    const j = queue.shift();
+    if (!j.img.isConnected) continue;
+    loading++;
+    j.img.onload = () => { loading--; pump(); };
+    j.img.onerror = () => {
+      loading--; j.img.removeAttribute('src');
+      if (++j.tries < 4) setTimeout(() => { queue.push(j); pump(); }, 1000 * 2 ** j.tries);
+      pump();
+    };
+    j.img.src = j.src;
+  }
+}
+const watcher = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) { watcher.unobserve(e.target); queue.push({img: e.target, src: e.target.dataset.src, tries: 0}); }
+  pump();
+}, {rootMargin: '200px'});
+function thumb(src) { const i = el('img', {className: 'pic', alt: ''}); i.dataset.src = src; watcher.observe(i); return i; }
+async function getImage(src) {
+  for (let n = 0; ; n++) {
+    const r = await fetch(src, {signal: AbortSignal.timeout(10000)});
+    if (r.ok) return r.blob();
+    if (n >= 3 || (r.status !== 429 && r.status < 500)) throw new Error('HTTP ' + r.status);
+    await new Promise(ok => setTimeout(ok, 1000 * 2 ** n));
+  }
+}
 function item(p, extra) {
-  const pic = p.thumb ? el('img', {className: 'pic', alt: '', loading: 'lazy', src: p.thumb}) : el('span', {className: 'pic'});
+  const pic = p.thumb ? thumb(p.thumb) : el('span', {className: 'pic'});
   const b = el('button', {className: 'item', type: 'button'}, pic, el('span', {}, p.title, el('small', {textContent: [extra, p.d == null ? '' : dist(p.d), p.desc].filter(Boolean).join(' · ')})));
   b.onclick = () => open(p);
   return b;
@@ -230,9 +264,7 @@ $('cmp').onclick = async () => {
       say(`Comparaison ${i + 1} / ${cand.length}…`);
       try {
         if (!seen.has(p.thumb)) {
-          const r = await fetch(p.thumb, {signal: AbortSignal.timeout(10000)});
-          if (!r.ok) continue;
-          seen.set(p.thumb, await vector(m, await r.blob()));
+          seen.set(p.thumb, await vector(m, await getImage(p.thumb)));
         }
         ranked.push([seen.get(p.thumb).reduce((s, x, j) => s + x * me[j], 0), p]);
       } catch { /* image illisible : on passe à la suivante */ }

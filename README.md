@@ -1,24 +1,17 @@
-# Quel est ce monument ?
+# Monuments autour de moi
 
-Prenez un monument ou une œuvre d'art connue en photo : l'app l'identifie et vous l'explique.
+Prenez un monument en photo et retrouvez-le parmi les lieux proches décrits sur Wikipédia. Gratuit, sans compte.
 
-## Installer sur iPhone
+## [Ouvrir l'app](https://lvr75k.github.io/claude-monuments/app/)
 
-### [Installer l'app](https://lvr75k.github.io/claude-monuments/telechargement/)
+**L'ajouter à un iPhone :** ouvrez le lien dans Safari, puis **Partager** → **Sur l'écran d'accueil**.
 
-À ouvrir dans **Safari**, puis **Partager** → **Sur l'écran d'accueil**.
+**L'ajouter à un Android :** ouvrez le lien dans Chrome, puis **⋮** → **Ajouter à l'écran d'accueil**.
 
-## Ouvrir l'app
+## Comment ça marche
 
-| Version | Lien | Compte Claude |
-|---|---|---|
-| **Originale** : explications vérifiées sur le web | [Ouvrir](https://claude.ai/artifact/3WY1TZMgBKkwXucaa1GaVU) | nécessaire |
-| **Less tokens** : 2 recherches web au maximum par photo | [Ouvrir](https://claude.ai/artifact/WfNzWCJDZ7CnS4mUxtZVX4) | nécessaire |
-| **Gratuite** (à l'essai) : lieux proches et résumés de Wikipédia | [Ouvrir](https://lvr75k.github.io/claude-monuments/code/gratuite/) | non |
+1. Votre position, ou un lieu que vous écrivez, donne les lieux proches grâce à Wikipédia.
+2. Un petit modèle d'IA compare votre photo à leurs images, directement dans votre navigateur.
+3. Vous choisissez le bon lieu et lisez son résumé.
 
-## Contenu du dépôt
-
-| Dossier | Contenu |
-|---|---|
-| [`telechargement/`](telechargement) | installer l'app sur iPhone, avec son icône |
-| [`code/`](code) | le code brut des trois versions |
+La photo reste sur votre appareil. La position est envoyée à Wikipédia. Les œuvres exposées dans les musées ne sont pas prises en charge.
