@@ -1,8 +1,10 @@
-# Code
+# Raw code
 
-Deux variantes qui utilisent Claude, en plus de l'app publique du dossier [`app/`](../app). Elles ne fonctionnent que sur claude.ai.
+Two variants that identify the photo with Claude. They only run on claude.ai.
 
-| Variante | Code |
+| Variant | Code |
 |---|---|
-| Originale | [`originale/index.html`](originale/index.html) |
-| Less tokens : moins de recherches web | [`less-tokens/index.html`](less-tokens/index.html) |
+| Original | [`original/index.html`](original/index.html) |
+| Less tokens: fewer web searches | [`less-tokens/index.html`](less-tokens/index.html) |
+
+The code of the public app is in [`app/index.html`](../app/index.html).

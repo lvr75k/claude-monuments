@@ -1,17 +1,24 @@
-# Monuments autour de moi
+# Monuments Around Me
 
-Prenez un monument en photo et retrouvez-le parmi les lieux proches décrits sur Wikipédia. Gratuit, sans compte.
+Take a photo of a monument and find it among the nearby places described on Wikipedia. Free, no account needed. The app itself is in French.
 
-## [Ouvrir l'app](https://lvr75k.github.io/claude-monuments/app/)
+## [Open the app](https://lvr75k.github.io/claude-monuments/app/)
 
-**L'ajouter à un iPhone :** ouvrez le lien dans Safari, puis **Partager** → **Sur l'écran d'accueil**.
+**Add it to an iPhone:** open the link in Safari, then tap **Share** → **Add to Home Screen**.
 
-**L'ajouter à un Android :** ouvrez le lien dans Chrome, puis **⋮** → **Ajouter à l'écran d'accueil**.
+**Add it to an Android phone:** open the link in Chrome, then tap **⋮** → **Add to Home screen**.
 
-## Comment ça marche
+## How it works
 
-1. Votre position, ou un lieu que vous écrivez, donne les lieux proches grâce à Wikipédia.
-2. Un petit modèle d'IA compare votre photo à leurs images, directement dans votre navigateur.
-3. Vous choisissez le bon lieu et lisez son résumé.
+1. Your location, or a place you type in, is used to find nearby places on Wikipedia.
+2. A small AI model compares your photo with their pictures, directly in your browser.
+3. You pick the right place and read its summary.
 
-La photo reste sur votre appareil. La position est envoyée à Wikipédia. Les œuvres exposées dans les musées ne sont pas prises en charge.
+Your photo never leaves your device. Your location is sent to Wikipedia. Artworks displayed in museums are not supported.
+
+## Repository
+
+| Folder | Contents |
+|---|---|
+| [`app/`](app) | the public app |
+| [`code/`](code) | raw code of two variants that use Claude |
