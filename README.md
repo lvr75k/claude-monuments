@@ -2,6 +2,12 @@
 
 Prenez un monument ou une œuvre d'art connue en photo : l'app l'identifie et vous l'explique.
 
+## Installer sur iPhone
+
+### [Installer l'app](https://lvr75k.github.io/claude-monuments/telechargement/)
+
+À ouvrir dans **Safari**, puis **Partager** → **Sur l'écran d'accueil**.
+
 ## Ouvrir l'app
 
 | Version | Lien | Compte Claude |
